@@ -1,0 +1,6111 @@
+{
+  "aliases": [
+    {
+      "aliases": [
+        "ARM_TTL_SEC"
+      ],
+      "canonical": "PUMP_ARM_TTL_SEC",
+      "group": "arm_ttl",
+      "precedence": [
+        "PUMP_ARM_TTL_SEC",
+        "ARM_TTL_SEC"
+      ]
+    },
+    {
+      "aliases": [
+        "ENTRY_BUFFER_PCT"
+      ],
+      "canonical": "PUMP_ENTRY_BUFFER_PCT",
+      "group": "entry_buffer_pct",
+      "precedence": [
+        "PUMP_ENTRY_BUFFER_PCT",
+        "ENTRY_BUFFER_PCT"
+      ]
+    },
+    {
+      "aliases": [
+        "MAX_ENTRY_DISTANCE_PCT"
+      ],
+      "canonical": "PUMP_ENTRY_MAX_DISTANCE_PCT",
+      "group": "max_entry_distance_pct",
+      "precedence": [
+        "PUMP_ENTRY_MAX_DISTANCE_PCT",
+        "MAX_ENTRY_DISTANCE_PCT"
+      ]
+    },
+    {
+      "aliases": [
+        "MIN_ENTRY_NOTIONAL_USDT"
+      ],
+      "canonical": "PUMP_MIN_ENTRY_NOTIONAL_USDT",
+      "group": "min_entry_notional",
+      "precedence": [
+        "PUMP_MIN_ENTRY_NOTIONAL_USDT",
+        "MIN_ENTRY_NOTIONAL_USDT"
+      ]
+    },
+    {
+      "aliases": [
+        "MIN_OI_USDT"
+      ],
+      "canonical": "PUMP_MIN_OI_NOTIONAL_USDT",
+      "group": "min_oi_notional",
+      "precedence": [
+        "PUMP_MIN_OI_NOTIONAL_USDT",
+        "MIN_OI_USDT"
+      ]
+    },
+    {
+      "aliases": [
+        "OI_ENFORCE_STAGE"
+      ],
+      "canonical": "PUMP_OI_ENFORCE_STAGE",
+      "group": "oi_enforce_stage",
+      "precedence": [
+        "PUMP_OI_ENFORCE_STAGE",
+        "OI_ENFORCE_STAGE"
+      ]
+    },
+    {
+      "aliases": [
+        "AI_MIN_PUMP_PROB_ARM"
+      ],
+      "canonical": "GK_PROB_THRESHOLD",
+      "group": "prob_threshold",
+      "precedence": [
+        "GK_PROB_THRESHOLD",
+        "AI_MIN_PUMP_PROB_ARM"
+      ]
+    },
+    {
+      "aliases": [
+        "EXIT_REPAIR_ENABLED"
+      ],
+      "canonical": "OMS_REPAIR_EXITS",
+      "group": "repair_exits",
+      "precedence": [
+        "OMS_REPAIR_EXITS",
+        "EXIT_REPAIR_ENABLED"
+      ]
+    },
+    {
+      "aliases": [
+        "REQUIRE_OI_ON_ARM"
+      ],
+      "canonical": "PUMP_REQUIRE_OI_ON_ARM",
+      "group": "require_oi_on_arm",
+      "precedence": [
+        "PUMP_REQUIRE_OI_ON_ARM",
+        "REQUIRE_OI_ON_ARM"
+      ]
+    },
+    {
+      "aliases": [],
+      "canonical": "SIGNAL_MODE",
+      "group": "signal_mode",
+      "precedence": [
+        "SIGNAL_MODE"
+      ]
+    },
+    {
+      "aliases": [
+        "STRATEGY_ID",
+        "NAUTILUS_STRATEGY_ID"
+      ],
+      "canonical": "OMS_STRATEGY_ID",
+      "group": "strategy_id",
+      "precedence": [
+        "OMS_STRATEGY_ID",
+        "STRATEGY_ID",
+        "NAUTILUS_STRATEGY_ID"
+      ]
+    },
+    {
+      "aliases": [
+        "TRIGGER_GAP_TICKS"
+      ],
+      "canonical": "PUMP_TRIGGER_GAP_TICKS",
+      "group": "trigger_gap_ticks",
+      "precedence": [
+        "PUMP_TRIGGER_GAP_TICKS",
+        "TRIGGER_GAP_TICKS"
+      ]
+    },
+    {
+      "aliases": [
+        "WATCH_SCORE_MIN",
+        "AI_WATCH_SCORE_MIN"
+      ],
+      "canonical": "GK_WATCH_SCORE_THRESHOLD",
+      "group": "watch_score_threshold",
+      "precedence": [
+        "GK_WATCH_SCORE_THRESHOLD",
+        "WATCH_SCORE_MIN",
+        "AI_WATCH_SCORE_MIN"
+      ]
+    }
+  ],
+  "checks": {
+    "conflicting_alias_values": [],
+    "present_in_compose_but_unused_in_code": {
+      "ai_gatekeeper": [
+        "BINANCE_API_KEY",
+        "BINANCE_API_SECRET",
+        "BINANCE_FUTURES_TESTNET_API_KEY",
+        "BINANCE_FUTURES_TESTNET_API_SECRET"
+      ],
+      "nautilus_oms": [],
+      "pump_hunter_producer": [
+        "BINANCE_FUTURES_TESTNET_API_KEY",
+        "BINANCE_FUTURES_TESTNET_API_SECRET"
+      ],
+      "redis": []
+    },
+    "used_in_code_but_missing_in_compose": {
+      "ai_gatekeeper": [],
+      "nautilus_oms": [],
+      "pump_hunter_producer": [],
+      "redis": []
+    }
+  },
+  "compose_file": "docker-compose.yml",
+  "services": {
+    "ai_gatekeeper": {
+      "conflicts": [],
+      "description": "Consumes watch events, scores with model/fallback logic, and publishes gated entry signals.",
+      "dockerfile": "/home/mina/projects/pump/Dockerfile",
+      "scan_mode": "build_context",
+      "scan_root": "/home/mina/projects/pump",
+      "seed_files": [
+        "ai_gatekeeper.py"
+      ],
+      "vars": {
+        "AI_ARM_SCORE_FALLBACK": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "0.78",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 500,
+              "snippet": "ai_arm_score_fallback=env_float(\"AI_ARM_SCORE_FALLBACK\", 0.78),"
+            }
+          ]
+        },
+        "AI_BOOTSTRAP_LABELS_PER_START": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "200",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 525,
+              "snippet": "ai_bootstrap_labels_per_start=max(1, env_int(\"AI_BOOTSTRAP_LABELS_PER_START\", 200)),"
+            }
+          ]
+        },
+        "AI_BOOTSTRAP_MODE": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "1",
+          "from_code": true,
+          "from_compose": false,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 521,
+              "snippet": "ai_bootstrap_mode=env_bool(\"AI_BOOTSTRAP_MODE\", \"1\"),"
+            }
+          ]
+        },
+        "AI_DATA_PATH": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "/app/state/pump_ai.sqlite",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 516,
+              "snippet": "ai_data_path=os.getenv(\"AI_DATA_PATH\", \"/app/state/pump_ai.sqlite\").strip(),"
+            }
+          ]
+        },
+        "AI_ENFORCE": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "1",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 492,
+              "snippet": "ai_enforce=env_bool(\"AI_ENFORCE\", \"1\"),"
+            }
+          ]
+        },
+        "AI_GATEKEEPER_ENABLED": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "1",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 491,
+              "snippet": "ai_gatekeeper_enabled=env_bool(\"AI_GATEKEEPER_ENABLED\", \"1\"),"
+            }
+          ]
+        },
+        "AI_LABEL_LOOKBACK_DAYS": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "3",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 524,
+              "snippet": "ai_label_lookback_days=max(1, env_int(\"AI_LABEL_LOOKBACK_DAYS\", 3)),"
+            }
+          ]
+        },
+        "AI_LABEL_MAX_PER_MIN": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "30",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 523,
+              "snippet": "ai_label_max_per_min=max(1, env_int(\"AI_LABEL_MAX_PER_MIN\", 30)),"
+            }
+          ]
+        },
+        "AI_LABEL_SCAN_LIMIT": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "500",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 518,
+              "snippet": "ai_label_scan_limit=max(50, env_int(\"AI_LABEL_SCAN_LIMIT\", 500)),"
+            }
+          ]
+        },
+        "AI_MAX_DD_BEFORE_PUMP_PCT": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "1.0",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 430,
+              "snippet": "max_dd_pct = env_float(\"AI_MAX_DD_BEFORE_PUMP_PCT\", 1.0)"
+            }
+          ]
+        },
+        "AI_MIN_POS_SAMPLES": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "30",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 483,
+              "snippet": "env_int(\"MIN_POS_FOR_TRAIN\", env_int(\"AI_MIN_POS_SAMPLES\", 30)),"
+            }
+          ]
+        },
+        "AI_MIN_POS_SAMPLES_BOOTSTRAP": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "5",
+          "from_code": true,
+          "from_compose": false,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 533,
+              "snippet": "env_int_any([\"AI_MIN_POS_SAMPLES_BOOTSTRAP\", \"MIN_POS_SAMPLES_BOOTSTRAP\"], 5),"
+            }
+          ]
+        },
+        "AI_MIN_PUMP_PROB_ARM": {
+          "alias_group": [
+            "prob_threshold"
+          ],
+          "aliases": [
+            "GK_PROB_THRESHOLD"
+          ],
+          "default": "0.85",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 442,
+              "snippet": "gk_prob_threshold = env_float(\"AI_MIN_PUMP_PROB_ARM\", 0.85)"
+            },
+            {
+              "file": "config.py",
+              "line": 444,
+              "snippet": "gk_prob_threshold = parse_float(gk_prob_raw, env_float(\"AI_MIN_PUMP_PROB_ARM\", 0.85))"
+            },
+            {
+              "file": "config.py",
+              "line": 498,
+              "snippet": "ai_min_pump_prob_arm=env_float(\"AI_MIN_PUMP_PROB_ARM\", 0.85),"
+            }
+          ]
+        },
+        "AI_MIN_TRAIN_SAMPLES": {
+          "alias_group": [],
+          "aliases": [],
+          "default": null,
+          "from_code": true,
+          "from_compose": false,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 479,
+              "snippet": "env_int(\"MIN_SAMPLES_FOR_TRAIN\", env_int(\"AI_MIN_TRAIN_SAMPLES\", env_int(\"AI_TRAIN_MIN_SAMPLES\", 500))),"
+            }
+          ]
+        },
+        "AI_MODEL_PATH": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "/app/models/current/model.pkl",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 493,
+              "snippet": "ai_model_path=os.getenv(\"AI_MODEL_PATH\", \"/app/models/current/model.pkl\").strip(),"
+            }
+          ]
+        },
+        "AI_MODEL_VERSION_PATH": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "/app/models/current/version.json",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 494,
+              "snippet": "ai_model_version_path=os.getenv(\"AI_MODEL_VERSION_PATH\", \"/app/models/current/version.json\").strip(),"
+            }
+          ]
+        },
+        "AI_PUMP_HORIZON_MIN": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "10",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "ai_store.py",
+              "line": 185,
+              "snippet": "raw = os.getenv(\"AI_PUMP_HORIZON_MIN\")"
+            },
+            {
+              "file": "config.py",
+              "line": 428,
+              "snippet": "horizon_min = env_int(\"AI_PUMP_HORIZON_MIN\", 10)"
+            }
+          ]
+        },
+        "AI_PUMP_TARGET_PCT": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "3.0",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 429,
+              "snippet": "target_pct = env_float(\"AI_PUMP_TARGET_PCT\", 3.0)"
+            }
+          ]
+        },
+        "AI_TRAIN_DAILY_UTC_HOUR": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "0",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 517,
+              "snippet": "ai_train_daily_utc_hour=max(0, min(23, env_int(\"AI_TRAIN_DAILY_UTC_HOUR\", 0))),"
+            }
+          ]
+        },
+        "AI_TRAIN_EVERY_N_NEW_LABELS": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "200",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 522,
+              "snippet": "ai_train_every_n_new_labels=max(1, env_int(\"AI_TRAIN_EVERY_N_NEW_LABELS\", 200)),"
+            }
+          ]
+        },
+        "AI_TRAIN_MIN_SAMPLES": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "500",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 479,
+              "snippet": "env_int(\"MIN_SAMPLES_FOR_TRAIN\", env_int(\"AI_MIN_TRAIN_SAMPLES\", env_int(\"AI_TRAIN_MIN_SAMPLES\", 500))),"
+            }
+          ]
+        },
+        "AI_WATCH_SCORE_MIN": {
+          "alias_group": [
+            "watch_score_threshold"
+          ],
+          "aliases": [
+            "GK_WATCH_SCORE_THRESHOLD",
+            "WATCH_SCORE_MIN"
+          ],
+          "default": "0.7",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 436,
+              "snippet": "gk_watch_score_threshold = env_float_any("
+            },
+            {
+              "file": "config.py",
+              "line": 499,
+              "snippet": "ai_watch_score_min=env_float(\"AI_WATCH_SCORE_MIN\", 0.70),"
+            }
+          ]
+        },
+        "ALLOW_OI_UNKNOWN_ON_ARM": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "1",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 473,
+              "snippet": "allow_oi_unknown_on_arm = parse_bool(os.getenv(\"ALLOW_OI_UNKNOWN_ON_ARM\", \"1\"), True)"
+            }
+          ]
+        },
+        "BINANCE_API_KEY": {
+          "alias_group": [],
+          "aliases": [],
+          "default": null,
+          "from_code": false,
+          "from_compose": true,
+          "required": true,
+          "secret": true,
+          "used_in": []
+        },
+        "BINANCE_API_SECRET": {
+          "alias_group": [],
+          "aliases": [],
+          "default": null,
+          "from_code": false,
+          "from_compose": true,
+          "required": true,
+          "secret": true,
+          "used_in": []
+        },
+        "BINANCE_FAPI_HTTP_BASE": {
+          "alias_group": [],
+          "aliases": [],
+          "default": null,
+          "from_code": true,
+          "from_compose": false,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 543,
+              "snippet": "binance_fapi_http_base=os.getenv("
+            }
+          ]
+        },
+        "BINANCE_FUTURES_TESTNET_API_KEY": {
+          "alias_group": [],
+          "aliases": [],
+          "default": null,
+          "from_code": false,
+          "from_compose": true,
+          "required": true,
+          "secret": true,
+          "used_in": []
+        },
+        "BINANCE_FUTURES_TESTNET_API_SECRET": {
+          "alias_group": [],
+          "aliases": [],
+          "default": null,
+          "from_code": false,
+          "from_compose": true,
+          "required": true,
+          "secret": true,
+          "used_in": []
+        },
+        "DRY_RUN": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "1",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 487,
+              "snippet": "dry_run=env_bool(\"DRY_RUN\", \"1\"),"
+            }
+          ]
+        },
+        "FUTURES_REST_BASE": {
+          "alias_group": [],
+          "aliases": [],
+          "default": null,
+          "from_code": true,
+          "from_compose": false,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 542,
+              "snippet": "rest_base=os.getenv(\"FUTURES_REST_BASE\", _default_rest_base(futures_testnet)).strip().rstrip(\"/\"),"
+            },
+            {
+              "file": "config.py",
+              "line": 545,
+              "snippet": "os.getenv(\"FUTURES_REST_BASE\", _default_rest_base(futures_testnet)),"
+            }
+          ]
+        },
+        "FUTURES_TESTNET": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "1",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 427,
+              "snippet": "futures_testnet = env_bool(\"FUTURES_TESTNET\", \"1\")"
+            }
+          ]
+        },
+        "GK_BOOTSTRAP_PROB_THRESHOLD": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "0.9",
+          "from_code": true,
+          "from_compose": false,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 447,
+              "snippet": "min(1.0, env_float(\"GK_BOOTSTRAP_PROB_THRESHOLD\", 0.90)),"
+            }
+          ]
+        },
+        "GK_DEBUG_FORCE_ARM_ABOVE_PROB": {
+          "alias_group": [],
+          "aliases": [],
+          "default": null,
+          "from_code": true,
+          "from_compose": false,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 456,
+              "snippet": "gk_debug_force_arm_above_prob_raw = os.getenv(\"GK_DEBUG_FORCE_ARM_ABOVE_PROB\")"
+            }
+          ]
+        },
+        "GK_ENFORCE_MIN_POS": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "30",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 504,
+              "snippet": "gk_enforce_min_pos=max(1, env_int(\"GK_ENFORCE_MIN_POS\", 30)),"
+            }
+          ]
+        },
+        "GK_ENFORCE_MIN_SAMPLES": {
+          "alias_group": [],
+          "aliases": [],
+          "default": null,
+          "from_code": true,
+          "from_compose": false,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 505,
+              "snippet": "gk_enforce_min_samples=max(1, env_int(\"GK_ENFORCE_MIN_SAMPLES\", min_samples_for_train)),"
+            }
+          ]
+        },
+        "GK_FALLBACK_ALLOW_IF_MODEL_NOT_READY": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "1",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 506,
+              "snippet": "gk_fallback_allow_if_model_not_ready=env_bool(\"GK_FALLBACK_ALLOW_IF_MODEL_NOT_READY\", \"1\"),"
+            }
+          ]
+        },
+        "GK_FORCE_PROB": {
+          "alias_group": [],
+          "aliases": [],
+          "default": null,
+          "from_code": true,
+          "from_compose": false,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 449,
+              "snippet": "gk_force_prob_raw = os.getenv(\"GK_FORCE_PROB\")"
+            }
+          ]
+        },
+        "GK_PROB_THRESHOLD": {
+          "alias_group": [
+            "prob_threshold"
+          ],
+          "aliases": [
+            "AI_MIN_PUMP_PROB_ARM"
+          ],
+          "default": null,
+          "from_code": true,
+          "from_compose": false,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 440,
+              "snippet": "gk_prob_raw = os.getenv(\"GK_PROB_THRESHOLD\")"
+            }
+          ]
+        },
+        "GK_STATS_KEY": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "pump_hunter:gk_stats",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 509,
+              "snippet": "gk_stats_key=os.getenv(\"GK_STATS_KEY\", \"pump_hunter:gk_stats\").strip(),"
+            }
+          ]
+        },
+        "GK_WATCH_SCORE_THRESHOLD": {
+          "alias_group": [
+            "watch_score_threshold"
+          ],
+          "aliases": [
+            "AI_WATCH_SCORE_MIN",
+            "WATCH_SCORE_MIN"
+          ],
+          "default": "0.7",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 436,
+              "snippet": "gk_watch_score_threshold = env_float_any("
+            }
+          ]
+        },
+        "LABEL_HORIZON_MIN": {
+          "alias_group": [],
+          "aliases": [],
+          "default": null,
+          "from_code": true,
+          "from_compose": false,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 431,
+              "snippet": "label_horizon_min = max(1, env_int(\"LABEL_HORIZON_MIN\", horizon_min))"
+            }
+          ]
+        },
+        "LABEL_MAX_DD_PCT": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "0.8",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 433,
+              "snippet": "label_max_dd_pct = env_float(\"LABEL_MAX_DD_PCT\", 0.8)"
+            }
+          ]
+        },
+        "LABEL_NEG_UP_PCT": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "0.4",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 435,
+              "snippet": "label_neg_up_pct = env_float(\"LABEL_NEG_UP_PCT\", 0.4)"
+            }
+          ]
+        },
+        "LABEL_POS_UP_PCT": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "1.2",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 434,
+              "snippet": "label_pos_up_pct = env_float(\"LABEL_POS_UP_PCT\", 1.2)"
+            }
+          ]
+        },
+        "LABEL_TARGET_PCT": {
+          "alias_group": [],
+          "aliases": [],
+          "default": null,
+          "from_code": true,
+          "from_compose": false,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 432,
+              "snippet": "label_target_pct = env_float(\"LABEL_TARGET_PCT\", target_pct)"
+            }
+          ]
+        },
+        "MIN_OI_TO_VOL_RATIO": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "0.0",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 476,
+              "snippet": "oi_min_to_vol_ratio = max(0.0, env_float(\"MIN_OI_TO_VOL_RATIO\", 0.0))"
+            }
+          ]
+        },
+        "MIN_OI_USDT": {
+          "alias_group": [
+            "min_oi_notional"
+          ],
+          "aliases": [
+            "PUMP_MIN_OI_NOTIONAL_USDT"
+          ],
+          "default": "0.0",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 475,
+              "snippet": "oi_min_usdt = max(0.0, env_float_any([\"MIN_OI_USDT\", \"PUMP_MIN_OI_NOTIONAL_USDT\"], 0.0))"
+            }
+          ]
+        },
+        "MIN_POS_FOR_TRAIN": {
+          "alias_group": [],
+          "aliases": [],
+          "default": null,
+          "from_code": true,
+          "from_compose": false,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 483,
+              "snippet": "env_int(\"MIN_POS_FOR_TRAIN\", env_int(\"AI_MIN_POS_SAMPLES\", 30)),"
+            }
+          ]
+        },
+        "MIN_POS_SAMPLES_BOOTSTRAP": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "5",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 533,
+              "snippet": "env_int_any([\"AI_MIN_POS_SAMPLES_BOOTSTRAP\", \"MIN_POS_SAMPLES_BOOTSTRAP\"], 5),"
+            }
+          ]
+        },
+        "MIN_POS_SAMPLES_BOOTSTRAP_UNTIL_LABELS": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "1000",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 537,
+              "snippet": "env_int(\"MIN_POS_SAMPLES_BOOTSTRAP_UNTIL_LABELS\", 1000),"
+            }
+          ]
+        },
+        "MIN_SAMPLES_FOR_TRAIN": {
+          "alias_group": [],
+          "aliases": [],
+          "default": null,
+          "from_code": true,
+          "from_compose": false,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 479,
+              "snippet": "env_int(\"MIN_SAMPLES_FOR_TRAIN\", env_int(\"AI_MIN_TRAIN_SAMPLES\", env_int(\"AI_TRAIN_MIN_SAMPLES\", 500))),"
+            }
+          ]
+        },
+        "OI_CACHE_TTL_SEC": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "45",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 474,
+              "snippet": "oi_cache_ttl_sec = max(5, env_int(\"OI_CACHE_TTL_SEC\", 45))"
+            }
+          ]
+        },
+        "OI_ENFORCE_STAGE": {
+          "alias_group": [
+            "oi_enforce_stage"
+          ],
+          "aliases": [
+            "PUMP_OI_ENFORCE_STAGE"
+          ],
+          "default": null,
+          "from_code": true,
+          "from_compose": false,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 466,
+              "snippet": "oi_enforce_stage = os.getenv(\"OI_ENFORCE_STAGE\", os.getenv(\"PUMP_OI_ENFORCE_STAGE\", \"arm\")).strip().lower()"
+            }
+          ]
+        },
+        "PUMP_HTTP_TIMEOUT": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "15.0",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 547,
+              "snippet": "http_timeout=env_float(\"PUMP_HTTP_TIMEOUT\", 15.0),"
+            }
+          ]
+        },
+        "PUMP_MIN_OI_NOTIONAL_USDT": {
+          "alias_group": [
+            "min_oi_notional"
+          ],
+          "aliases": [
+            "MIN_OI_USDT"
+          ],
+          "default": "0.0",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 475,
+              "snippet": "oi_min_usdt = max(0.0, env_float_any([\"MIN_OI_USDT\", \"PUMP_MIN_OI_NOTIONAL_USDT\"], 0.0))"
+            }
+          ]
+        },
+        "PUMP_OI_ENFORCE_STAGE": {
+          "alias_group": [
+            "oi_enforce_stage"
+          ],
+          "aliases": [
+            "OI_ENFORCE_STAGE"
+          ],
+          "default": "arm",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 466,
+              "snippet": "oi_enforce_stage = os.getenv(\"OI_ENFORCE_STAGE\", os.getenv(\"PUMP_OI_ENFORCE_STAGE\", \"arm\")).strip().lower()"
+            }
+          ]
+        },
+        "PUMP_REQUIRE_OI_ON_ARM": {
+          "alias_group": [
+            "require_oi_on_arm"
+          ],
+          "aliases": [
+            "REQUIRE_OI_ON_ARM"
+          ],
+          "default": "0",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 470,
+              "snippet": "os.getenv(\"REQUIRE_OI_ON_ARM\", os.getenv(\"PUMP_REQUIRE_OI_ON_ARM\", \"0\")),"
+            }
+          ]
+        },
+        "PUMP_THR_VOL_RATIO_WATCH": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "1.8",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "ai_gatekeeper.py",
+              "line": 1264,
+              "snippet": "f\"PUMP_THR_VOL_RATIO_WATCH={_safe_float(os.getenv('PUMP_THR_VOL_RATIO_WATCH', '1.8'), 1.8):.3f} \""
+            }
+          ]
+        },
+        "REDIS_BRPOP_TIMEOUT_SEC": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "5",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 548,
+              "snippet": "brpop_timeout_sec=max(1, env_int(\"REDIS_BRPOP_TIMEOUT_SEC\", 5)),"
+            }
+          ]
+        },
+        "REDIS_QUEUE_KEY": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "pump_hunter:signals",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 490,
+              "snippet": "redis_entry_queue_key=os.getenv(\"REDIS_QUEUE_KEY\", \"pump_hunter:signals\").strip(),"
+            }
+          ]
+        },
+        "REDIS_URL": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "redis://redis:6379/0",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 488,
+              "snippet": "redis_url=os.getenv(\"REDIS_URL\", \"redis://redis:6379/0\").strip(),"
+            }
+          ]
+        },
+        "REDIS_WATCH_QUEUE_KEY": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "pump_hunter:watch",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 489,
+              "snippet": "redis_watch_queue_key=os.getenv(\"REDIS_WATCH_QUEUE_KEY\", \"pump_hunter:watch\").strip(),"
+            }
+          ]
+        },
+        "REQUIRE_OI_ON_ARM": {
+          "alias_group": [
+            "require_oi_on_arm"
+          ],
+          "aliases": [
+            "PUMP_REQUIRE_OI_ON_ARM"
+          ],
+          "default": null,
+          "from_code": true,
+          "from_compose": false,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 470,
+              "snippet": "os.getenv(\"REQUIRE_OI_ON_ARM\", os.getenv(\"PUMP_REQUIRE_OI_ON_ARM\", \"0\")),"
+            }
+          ]
+        },
+        "SIGNAL_MODE": {
+          "alias_group": [
+            "signal_mode"
+          ],
+          "aliases": [],
+          "default": "watch",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "ai_gatekeeper.py",
+              "line": 1265,
+              "snippet": "f\"SIGNAL_MODE={os.getenv('SIGNAL_MODE', 'watch').strip().lower()} \""
+            }
+          ]
+        },
+        "TRAIN_MAX_NEG_TO_POS_RATIO": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "20",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 541,
+              "snippet": "train_max_neg_to_pos_ratio=max(1, env_int(\"TRAIN_MAX_NEG_TO_POS_RATIO\", 20)),"
+            }
+          ]
+        },
+        "WATCH_SCORE_MIN": {
+          "alias_group": [
+            "watch_score_threshold"
+          ],
+          "aliases": [
+            "AI_WATCH_SCORE_MIN",
+            "GK_WATCH_SCORE_THRESHOLD"
+          ],
+          "default": "0.7",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 436,
+              "snippet": "gk_watch_score_threshold = env_float_any("
+            }
+          ]
+        }
+      }
+    },
+    "nautilus_oms": {
+      "conflicts": [],
+      "description": "Consumes ARM_ENTRY events and manages order lifecycle plus OMS health/reconciliation.",
+      "dockerfile": "/home/mina/projects/pump/Dockerfile.oms",
+      "scan_mode": "build_context",
+      "scan_root": "/home/mina/projects/pump",
+      "seed_files": [
+        "oms/main.py"
+      ],
+      "vars": {
+        "AI_ARM_SCORE_FALLBACK": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "0.78",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 382,
+              "snippet": "ai_arm_score_fallback=env_float(\"AI_ARM_SCORE_FALLBACK\", 0.78),"
+            },
+            {
+              "file": "config.py",
+              "line": 500,
+              "snippet": "ai_arm_score_fallback=env_float(\"AI_ARM_SCORE_FALLBACK\", 0.78),"
+            }
+          ]
+        },
+        "AI_BOOTSTRAP_LABELS_PER_START": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "200",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 525,
+              "snippet": "ai_bootstrap_labels_per_start=max(1, env_int(\"AI_BOOTSTRAP_LABELS_PER_START\", 200)),"
+            }
+          ]
+        },
+        "AI_BOOTSTRAP_MODE": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "1",
+          "from_code": true,
+          "from_compose": false,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 521,
+              "snippet": "ai_bootstrap_mode=env_bool(\"AI_BOOTSTRAP_MODE\", \"1\"),"
+            }
+          ]
+        },
+        "AI_DATA_PATH": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "/app/state/pump_ai.sqlite",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 384,
+              "snippet": "ai_data_path=os.getenv(\"AI_DATA_PATH\", \"/app/state/pump_ai.sqlite\").strip(),"
+            },
+            {
+              "file": "config.py",
+              "line": 516,
+              "snippet": "ai_data_path=os.getenv(\"AI_DATA_PATH\", \"/app/state/pump_ai.sqlite\").strip(),"
+            }
+          ]
+        },
+        "AI_ENFORCE": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "1",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 379,
+              "snippet": "ai_enforce=env_bool(\"AI_ENFORCE\", \"1\"),"
+            },
+            {
+              "file": "config.py",
+              "line": 492,
+              "snippet": "ai_enforce=env_bool(\"AI_ENFORCE\", \"1\"),"
+            }
+          ]
+        },
+        "AI_GATEKEEPER_ENABLED": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "1",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 378,
+              "snippet": "ai_gatekeeper_enabled=env_bool(\"AI_GATEKEEPER_ENABLED\", \"1\"),"
+            },
+            {
+              "file": "config.py",
+              "line": 491,
+              "snippet": "ai_gatekeeper_enabled=env_bool(\"AI_GATEKEEPER_ENABLED\", \"1\"),"
+            }
+          ]
+        },
+        "AI_LABEL_LOOKBACK_DAYS": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "3",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 524,
+              "snippet": "ai_label_lookback_days=max(1, env_int(\"AI_LABEL_LOOKBACK_DAYS\", 3)),"
+            }
+          ]
+        },
+        "AI_LABEL_MAX_PER_MIN": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "30",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 523,
+              "snippet": "ai_label_max_per_min=max(1, env_int(\"AI_LABEL_MAX_PER_MIN\", 30)),"
+            }
+          ]
+        },
+        "AI_LABEL_SCAN_LIMIT": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "500",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 518,
+              "snippet": "ai_label_scan_limit=max(50, env_int(\"AI_LABEL_SCAN_LIMIT\", 500)),"
+            }
+          ]
+        },
+        "AI_MAX_DD_BEFORE_PUMP_PCT": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "1.0",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 430,
+              "snippet": "max_dd_pct = env_float(\"AI_MAX_DD_BEFORE_PUMP_PCT\", 1.0)"
+            }
+          ]
+        },
+        "AI_MIN_POS_SAMPLES": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "30",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 483,
+              "snippet": "env_int(\"MIN_POS_FOR_TRAIN\", env_int(\"AI_MIN_POS_SAMPLES\", 30)),"
+            }
+          ]
+        },
+        "AI_MIN_POS_SAMPLES_BOOTSTRAP": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "5",
+          "from_code": true,
+          "from_compose": false,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 533,
+              "snippet": "env_int_any([\"AI_MIN_POS_SAMPLES_BOOTSTRAP\", \"MIN_POS_SAMPLES_BOOTSTRAP\"], 5),"
+            }
+          ]
+        },
+        "AI_MIN_PUMP_PROB_ARM": {
+          "alias_group": [
+            "prob_threshold"
+          ],
+          "aliases": [
+            "GK_PROB_THRESHOLD"
+          ],
+          "default": "0.85",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 381,
+              "snippet": "ai_min_pump_prob_arm=env_float(\"AI_MIN_PUMP_PROB_ARM\", 0.85),"
+            },
+            {
+              "file": "config.py",
+              "line": 442,
+              "snippet": "gk_prob_threshold = env_float(\"AI_MIN_PUMP_PROB_ARM\", 0.85)"
+            },
+            {
+              "file": "config.py",
+              "line": 444,
+              "snippet": "gk_prob_threshold = parse_float(gk_prob_raw, env_float(\"AI_MIN_PUMP_PROB_ARM\", 0.85))"
+            },
+            {
+              "file": "config.py",
+              "line": 498,
+              "snippet": "ai_min_pump_prob_arm=env_float(\"AI_MIN_PUMP_PROB_ARM\", 0.85),"
+            }
+          ]
+        },
+        "AI_MIN_TRAIN_SAMPLES": {
+          "alias_group": [],
+          "aliases": [],
+          "default": null,
+          "from_code": true,
+          "from_compose": false,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 479,
+              "snippet": "env_int(\"MIN_SAMPLES_FOR_TRAIN\", env_int(\"AI_MIN_TRAIN_SAMPLES\", env_int(\"AI_TRAIN_MIN_SAMPLES\", 500))),"
+            }
+          ]
+        },
+        "AI_MODEL_PATH": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "/app/models/current/model.pkl",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 493,
+              "snippet": "ai_model_path=os.getenv(\"AI_MODEL_PATH\", \"/app/models/current/model.pkl\").strip(),"
+            }
+          ]
+        },
+        "AI_MODEL_VERSION_PATH": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "/app/models/current/version.json",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 494,
+              "snippet": "ai_model_version_path=os.getenv(\"AI_MODEL_VERSION_PATH\", \"/app/models/current/version.json\").strip(),"
+            }
+          ]
+        },
+        "AI_PUMP_HORIZON_MIN": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "10",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 428,
+              "snippet": "horizon_min = env_int(\"AI_PUMP_HORIZON_MIN\", 10)"
+            }
+          ]
+        },
+        "AI_PUMP_TARGET_PCT": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "3.0",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 429,
+              "snippet": "target_pct = env_float(\"AI_PUMP_TARGET_PCT\", 3.0)"
+            }
+          ]
+        },
+        "AI_TRAIN_DAILY_UTC_HOUR": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "0",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 517,
+              "snippet": "ai_train_daily_utc_hour=max(0, min(23, env_int(\"AI_TRAIN_DAILY_UTC_HOUR\", 0))),"
+            }
+          ]
+        },
+        "AI_TRAIN_EVERY_N_NEW_LABELS": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "200",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 522,
+              "snippet": "ai_train_every_n_new_labels=max(1, env_int(\"AI_TRAIN_EVERY_N_NEW_LABELS\", 200)),"
+            }
+          ]
+        },
+        "AI_TRAIN_MIN_SAMPLES": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "500",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 479,
+              "snippet": "env_int(\"MIN_SAMPLES_FOR_TRAIN\", env_int(\"AI_MIN_TRAIN_SAMPLES\", env_int(\"AI_TRAIN_MIN_SAMPLES\", 500))),"
+            }
+          ]
+        },
+        "AI_WATCH_SCORE_MIN": {
+          "alias_group": [
+            "watch_score_threshold"
+          ],
+          "aliases": [
+            "GK_WATCH_SCORE_THRESHOLD",
+            "WATCH_SCORE_MIN"
+          ],
+          "default": "0.7",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 380,
+              "snippet": "ai_watch_score_min=env_float_any([\"WATCH_SCORE_MIN\", \"AI_WATCH_SCORE_MIN\"], 0.70),"
+            },
+            {
+              "file": "config.py",
+              "line": 436,
+              "snippet": "gk_watch_score_threshold = env_float_any("
+            },
+            {
+              "file": "config.py",
+              "line": 499,
+              "snippet": "ai_watch_score_min=env_float(\"AI_WATCH_SCORE_MIN\", 0.70),"
+            }
+          ]
+        },
+        "ALLOW_OI_UNKNOWN_ON_ARM": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "1",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 473,
+              "snippet": "allow_oi_unknown_on_arm = parse_bool(os.getenv(\"ALLOW_OI_UNKNOWN_ON_ARM\", \"1\"), True)"
+            }
+          ]
+        },
+        "ARM_CHECK_INTERVAL_SEC": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "15",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "oms/config.py",
+              "line": 244,
+              "snippet": "env_int_any([\"OMS_RECONCILE_INTERVAL_SEC\", \"ARM_CHECK_INTERVAL_SEC\"], 15),"
+            },
+            {
+              "file": "oms/config.py",
+              "line": 252,
+              "snippet": "env_int_any([\"OMS_RECONCILE_INTERVAL_SEC\", \"ARM_CHECK_INTERVAL_SEC\"], 15),"
+            }
+          ]
+        },
+        "ARM_HIGH_LOOKBACK": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "3",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 365,
+              "snippet": "arm_high_lookback=env_int(\"ARM_HIGH_LOOKBACK\", 3),"
+            }
+          ]
+        },
+        "ARM_SCAN_INTERVAL_SEC": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "5",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 416,
+              "snippet": "arm_scan_interval_sec=env_int(\"ARM_SCAN_INTERVAL_SEC\", 5),"
+            }
+          ]
+        },
+        "ARM_SPREAD_MAX_BPS": {
+          "alias_group": [],
+          "aliases": [],
+          "default": null,
+          "from_code": true,
+          "from_compose": false,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 303,
+              "snippet": "arm_spread_bps = env_float(\"ARM_SPREAD_MAX_BPS\", legacy_spread_bps)"
+            }
+          ]
+        },
+        "ARM_TTL_SEC": {
+          "alias_group": [
+            "arm_ttl"
+          ],
+          "aliases": [
+            "PUMP_ARM_TTL_SEC"
+          ],
+          "default": "60",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 364,
+              "snippet": "arm_ttl_sec=env_int_any([\"PUMP_ARM_TTL_SEC\", \"ARM_TTL_SEC\"], 60),"
+            },
+            {
+              "file": "oms/config.py",
+              "line": 264,
+              "snippet": "oms_ttl_sec=max(1, env_int_any([\"OMS_TTL_SEC\", \"PUMP_ARM_TTL_SEC\", \"ARM_TTL_SEC\"], 60)),"
+            }
+          ]
+        },
+        "BINANCE_API_KEY": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "",
+          "from_code": true,
+          "from_compose": true,
+          "required": true,
+          "secret": true,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 313,
+              "snippet": "api_key=os.getenv(\"BINANCE_API_KEY\", \"\").strip(),"
+            },
+            {
+              "file": "config.py",
+              "line": 418,
+              "snippet": "api_key=os.getenv(\"BINANCE_API_KEY\", \"\").strip(),"
+            },
+            {
+              "file": "oms/config.py",
+              "line": 238,
+              "snippet": "api_key=os.getenv(\"BINANCE_API_KEY\", \"\").strip(),"
+            }
+          ]
+        },
+        "BINANCE_API_SECRET": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "",
+          "from_code": true,
+          "from_compose": true,
+          "required": true,
+          "secret": true,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 314,
+              "snippet": "api_secret=os.getenv(\"BINANCE_API_SECRET\", \"\").strip(),"
+            },
+            {
+              "file": "config.py",
+              "line": 419,
+              "snippet": "api_secret=os.getenv(\"BINANCE_API_SECRET\", \"\").strip(),"
+            },
+            {
+              "file": "oms/config.py",
+              "line": 239,
+              "snippet": "api_secret=os.getenv(\"BINANCE_API_SECRET\", \"\").strip(),"
+            }
+          ]
+        },
+        "BINANCE_BASE_URL_HTTP": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "",
+          "from_code": true,
+          "from_compose": false,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "nautilus_executor_worker.py",
+              "line": 115,
+              "snippet": "base_url = os.getenv(\"BINANCE_BASE_URL_HTTP\", \"\").strip() or get_http_base_url("
+            }
+          ]
+        },
+        "BINANCE_FAPI_HTTP_BASE": {
+          "alias_group": [],
+          "aliases": [],
+          "default": null,
+          "from_code": true,
+          "from_compose": false,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 543,
+              "snippet": "binance_fapi_http_base=os.getenv("
+            }
+          ]
+        },
+        "BINANCE_FUTURES_TESTNET_API_KEY": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "",
+          "from_code": true,
+          "from_compose": true,
+          "required": true,
+          "secret": true,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 420,
+              "snippet": "futures_testnet_api_key=os.getenv(\"BINANCE_FUTURES_TESTNET_API_KEY\", \"\").strip(),"
+            },
+            {
+              "file": "oms/config.py",
+              "line": 240,
+              "snippet": "futures_testnet_api_key=os.getenv(\"BINANCE_FUTURES_TESTNET_API_KEY\", \"\").strip(),"
+            }
+          ]
+        },
+        "BINANCE_FUTURES_TESTNET_API_SECRET": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "",
+          "from_code": true,
+          "from_compose": true,
+          "required": true,
+          "secret": true,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 421,
+              "snippet": "futures_testnet_api_secret=os.getenv(\"BINANCE_FUTURES_TESTNET_API_SECRET\", \"\").strip(),"
+            },
+            {
+              "file": "oms/config.py",
+              "line": 241,
+              "snippet": "futures_testnet_api_secret=os.getenv(\"BINANCE_FUTURES_TESTNET_API_SECRET\", \"\").strip(),"
+            }
+          ]
+        },
+        "DEBUG_ROUNDING": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "0",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "nautilus_executor_worker.py",
+              "line": 81,
+              "snippet": "return os.getenv(\"DEBUG_ROUNDING\", \"0\").strip().lower() in {\"1\", \"true\", \"yes\", \"on\"}"
+            },
+            {
+              "file": "oms/strategy.py",
+              "line": 97,
+              "snippet": "return env_bool(\"DEBUG_ROUNDING\", \"0\")"
+            }
+          ]
+        },
+        "DRY_RUN": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "1",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 307,
+              "snippet": "dry_run=env_bool(\"DRY_RUN\", \"1\"),"
+            },
+            {
+              "file": "config.py",
+              "line": 396,
+              "snippet": "dry_run=env_bool(\"DRY_RUN\", \"1\"),"
+            },
+            {
+              "file": "config.py",
+              "line": 487,
+              "snippet": "dry_run=env_bool(\"DRY_RUN\", \"1\"),"
+            },
+            {
+              "file": "oms/config.py",
+              "line": 223,
+              "snippet": "dry_run=env_bool(\"DRY_RUN\", \"1\"),"
+            }
+          ]
+        },
+        "ENABLE_SHORTS": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "0",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 339,
+              "snippet": "enable_shorts=env_bool(\"ENABLE_SHORTS\", \"0\"),"
+            }
+          ]
+        },
+        "ENABLE_USER_STREAM": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "0",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 376,
+              "snippet": "enable_user_stream=env_bool(\"ENABLE_USER_STREAM\", \"0\"),"
+            }
+          ]
+        },
+        "ENTRY_BUFFER_PCT": {
+          "alias_group": [
+            "entry_buffer_pct"
+          ],
+          "aliases": [
+            "PUMP_ENTRY_BUFFER_PCT"
+          ],
+          "default": "0.05",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 366,
+              "snippet": "entry_buffer_pct=env_float_any([\"PUMP_ENTRY_BUFFER_PCT\", \"ENTRY_BUFFER_PCT\"], 0.05),"
+            }
+          ]
+        },
+        "EXECUTION_BACKEND": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "nautilus",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 291,
+              "snippet": "execution_backend = os.getenv(\"EXECUTION_BACKEND\", \"nautilus\").strip().lower()"
+            }
+          ]
+        },
+        "EXECUTOR_COOLDOWN_SEC": {
+          "alias_group": [],
+          "aliases": [],
+          "default": null,
+          "from_code": true,
+          "from_compose": false,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 413,
+              "snippet": "cooldown_sec=env_int(\"EXECUTOR_COOLDOWN_SEC\", env_int(\"PUMP_COOLDOWN_MINUTES\", 60) * 60),"
+            },
+            {
+              "file": "oms/config.py",
+              "line": 258,
+              "snippet": "cooldown_sec=max(0, env_int(\"EXECUTOR_COOLDOWN_SEC\", env_int(\"PUMP_COOLDOWN_MINUTES\", 60) * 60)),"
+            }
+          ]
+        },
+        "EXECUTOR_MAX_OPEN_POSITIONS": {
+          "alias_group": [],
+          "aliases": [],
+          "default": null,
+          "from_code": true,
+          "from_compose": false,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 412,
+              "snippet": "max_open_positions=env_int(\"EXECUTOR_MAX_OPEN_POSITIONS\", env_int(\"PUMP_MAX_OPEN_POSITIONS\", 1)),"
+            },
+            {
+              "file": "oms/config.py",
+              "line": 257,
+              "snippet": "max_open_positions=env_int(\"EXECUTOR_MAX_OPEN_POSITIONS\", env_int(\"PUMP_MAX_OPEN_POSITIONS\", 1)),"
+            }
+          ]
+        },
+        "EXECUTOR_MAX_RETRIES": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "3",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 402,
+              "snippet": "max_retries=env_int(\"EXECUTOR_MAX_RETRIES\", 3),"
+            },
+            {
+              "file": "oms/config.py",
+              "line": 230,
+              "snippet": "max_retries=env_int(\"EXECUTOR_MAX_RETRIES\", 3),"
+            }
+          ]
+        },
+        "EXECUTOR_MAX_TRADES_PER_DAY": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "20",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 414,
+              "snippet": "max_trades_per_day=env_int(\"EXECUTOR_MAX_TRADES_PER_DAY\", 20),"
+            },
+            {
+              "file": "oms/config.py",
+              "line": 259,
+              "snippet": "max_trades_per_day=max(1, env_int(\"EXECUTOR_MAX_TRADES_PER_DAY\", 20)),"
+            }
+          ]
+        },
+        "EXECUTOR_MODE": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "nautilus_oms",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "oms/config.py",
+              "line": 196,
+              "snippet": "oms_mode = os.getenv(\"OMS_MODE\", os.getenv(\"EXECUTOR_MODE\", \"nautilus_oms\")).strip().lower()"
+            }
+          ]
+        },
+        "EXECUTOR_RETRY_BACKOFF_SEC": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "1.5",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 403,
+              "snippet": "retry_backoff_sec=env_float(\"EXECUTOR_RETRY_BACKOFF_SEC\", 1.5),"
+            },
+            {
+              "file": "oms/config.py",
+              "line": 231,
+              "snippet": "retry_backoff_sec=env_float(\"EXECUTOR_RETRY_BACKOFF_SEC\", 1.5),"
+            }
+          ]
+        },
+        "EXEC_ENGINE": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "nautilus",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 390,
+              "snippet": "exec_engine = os.getenv(\"EXEC_ENGINE\", \"nautilus\").strip().lower()"
+            }
+          ]
+        },
+        "EXIT_REPAIR_ENABLED": {
+          "alias_group": [
+            "repair_exits"
+          ],
+          "aliases": [
+            "OMS_REPAIR_EXITS"
+          ],
+          "default": "1",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "oms/config.py",
+              "line": 246,
+              "snippet": "repair_exits=env_bool(\"OMS_REPAIR_EXITS\", os.getenv(\"EXIT_REPAIR_ENABLED\", \"1\")),"
+            },
+            {
+              "file": "oms/config.py",
+              "line": 254,
+              "snippet": "exit_repair_enabled=env_bool(\"OMS_REPAIR_EXITS\", os.getenv(\"EXIT_REPAIR_ENABLED\", \"1\")),"
+            }
+          ]
+        },
+        "FUTURES_REST_BASE": {
+          "alias_group": [],
+          "aliases": [],
+          "default": null,
+          "from_code": true,
+          "from_compose": false,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 315,
+              "snippet": "rest_base=os.getenv(\"FUTURES_REST_BASE\", _default_rest_base(futures_testnet)).strip().rstrip(\"/\"),"
+            },
+            {
+              "file": "config.py",
+              "line": 417,
+              "snippet": "rest_base=os.getenv(\"FUTURES_REST_BASE\", _default_rest_base(futures_testnet)).strip().rstrip(\"/\"),"
+            },
+            {
+              "file": "config.py",
+              "line": 542,
+              "snippet": "rest_base=os.getenv(\"FUTURES_REST_BASE\", _default_rest_base(futures_testnet)).strip().rstrip(\"/\"),"
+            },
+            {
+              "file": "config.py",
+              "line": 545,
+              "snippet": "os.getenv(\"FUTURES_REST_BASE\", _default_rest_base(futures_testnet)),"
+            },
+            {
+              "file": "oms/config.py",
+              "line": 236,
+              "snippet": "rest_base=os.getenv(\"FUTURES_REST_BASE\", _default_rest_base(futures_testnet)).strip().rstrip(\"/\"),"
+            }
+          ]
+        },
+        "FUTURES_TESTNET": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "1",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 290,
+              "snippet": "futures_testnet = env_bool(\"FUTURES_TESTNET\", \"1\")"
+            },
+            {
+              "file": "config.py",
+              "line": 389,
+              "snippet": "futures_testnet = env_bool(\"FUTURES_TESTNET\", \"1\")"
+            },
+            {
+              "file": "config.py",
+              "line": 427,
+              "snippet": "futures_testnet = env_bool(\"FUTURES_TESTNET\", \"1\")"
+            },
+            {
+              "file": "oms/config.py",
+              "line": 194,
+              "snippet": "futures_testnet = env_bool(\"FUTURES_TESTNET\", \"1\")"
+            }
+          ]
+        },
+        "FUTURES_WS_BASE": {
+          "alias_group": [],
+          "aliases": [],
+          "default": null,
+          "from_code": true,
+          "from_compose": false,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 316,
+              "snippet": "ws_base=os.getenv(\"FUTURES_WS_BASE\", _default_ws_base(futures_testnet)).strip().rstrip(\"/\"),"
+            },
+            {
+              "file": "oms/config.py",
+              "line": 237,
+              "snippet": "ws_base=os.getenv(\"FUTURES_WS_BASE\", _default_ws_base(futures_testnet)).strip().rstrip(\"/\"),"
+            }
+          ]
+        },
+        "GK_BOOTSTRAP_PROB_THRESHOLD": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "0.9",
+          "from_code": true,
+          "from_compose": false,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 447,
+              "snippet": "min(1.0, env_float(\"GK_BOOTSTRAP_PROB_THRESHOLD\", 0.90)),"
+            }
+          ]
+        },
+        "GK_DEBUG_FORCE_ARM_ABOVE_PROB": {
+          "alias_group": [],
+          "aliases": [],
+          "default": null,
+          "from_code": true,
+          "from_compose": false,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 456,
+              "snippet": "gk_debug_force_arm_above_prob_raw = os.getenv(\"GK_DEBUG_FORCE_ARM_ABOVE_PROB\")"
+            }
+          ]
+        },
+        "GK_ENFORCE_MIN_POS": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "30",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 504,
+              "snippet": "gk_enforce_min_pos=max(1, env_int(\"GK_ENFORCE_MIN_POS\", 30)),"
+            }
+          ]
+        },
+        "GK_ENFORCE_MIN_SAMPLES": {
+          "alias_group": [],
+          "aliases": [],
+          "default": null,
+          "from_code": true,
+          "from_compose": false,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 505,
+              "snippet": "gk_enforce_min_samples=max(1, env_int(\"GK_ENFORCE_MIN_SAMPLES\", min_samples_for_train)),"
+            }
+          ]
+        },
+        "GK_FALLBACK_ALLOW_IF_MODEL_NOT_READY": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "1",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 506,
+              "snippet": "gk_fallback_allow_if_model_not_ready=env_bool(\"GK_FALLBACK_ALLOW_IF_MODEL_NOT_READY\", \"1\"),"
+            }
+          ]
+        },
+        "GK_FORCE_PROB": {
+          "alias_group": [],
+          "aliases": [],
+          "default": null,
+          "from_code": true,
+          "from_compose": false,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 449,
+              "snippet": "gk_force_prob_raw = os.getenv(\"GK_FORCE_PROB\")"
+            }
+          ]
+        },
+        "GK_PROB_THRESHOLD": {
+          "alias_group": [
+            "prob_threshold"
+          ],
+          "aliases": [
+            "AI_MIN_PUMP_PROB_ARM"
+          ],
+          "default": null,
+          "from_code": true,
+          "from_compose": false,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 440,
+              "snippet": "gk_prob_raw = os.getenv(\"GK_PROB_THRESHOLD\")"
+            }
+          ]
+        },
+        "GK_STATS_KEY": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "pump_hunter:gk_stats",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 509,
+              "snippet": "gk_stats_key=os.getenv(\"GK_STATS_KEY\", \"pump_hunter:gk_stats\").strip(),"
+            }
+          ]
+        },
+        "GK_WATCH_SCORE_THRESHOLD": {
+          "alias_group": [
+            "watch_score_threshold"
+          ],
+          "aliases": [
+            "AI_WATCH_SCORE_MIN",
+            "WATCH_SCORE_MIN"
+          ],
+          "default": "0.7",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 436,
+              "snippet": "gk_watch_score_threshold = env_float_any("
+            }
+          ]
+        },
+        "IDEMPOTENCY_TTL_SEC": {
+          "alias_group": [],
+          "aliases": [],
+          "default": null,
+          "from_code": true,
+          "from_compose": false,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 401,
+              "snippet": "idempotency_ttl_sec=env_int(\"IDEMPOTENCY_TTL_SEC\", 7 * 24 * 60 * 60),"
+            },
+            {
+              "file": "oms/config.py",
+              "line": 229,
+              "snippet": "idempotency_ttl_sec=env_int(\"IDEMPOTENCY_TTL_SEC\", 7 * 24 * 60 * 60),"
+            }
+          ]
+        },
+        "KILL_SWITCH": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "1",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 409,
+              "snippet": "kill_switch=env_bool(\"KILL_SWITCH\", \"1\"),"
+            },
+            {
+              "file": "oms/config.py",
+              "line": 224,
+              "snippet": "kill_switch=env_bool(\"KILL_SWITCH\", \"1\"),"
+            }
+          ]
+        },
+        "LABEL_HORIZON_MIN": {
+          "alias_group": [],
+          "aliases": [],
+          "default": null,
+          "from_code": true,
+          "from_compose": false,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 431,
+              "snippet": "label_horizon_min = max(1, env_int(\"LABEL_HORIZON_MIN\", horizon_min))"
+            }
+          ]
+        },
+        "LABEL_MAX_DD_PCT": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "0.8",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 433,
+              "snippet": "label_max_dd_pct = env_float(\"LABEL_MAX_DD_PCT\", 0.8)"
+            }
+          ]
+        },
+        "LABEL_NEG_UP_PCT": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "0.4",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 435,
+              "snippet": "label_neg_up_pct = env_float(\"LABEL_NEG_UP_PCT\", 0.4)"
+            }
+          ]
+        },
+        "LABEL_POS_UP_PCT": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "1.2",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 434,
+              "snippet": "label_pos_up_pct = env_float(\"LABEL_POS_UP_PCT\", 1.2)"
+            }
+          ]
+        },
+        "LABEL_TARGET_PCT": {
+          "alias_group": [],
+          "aliases": [],
+          "default": null,
+          "from_code": true,
+          "from_compose": false,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 432,
+              "snippet": "label_target_pct = env_float(\"LABEL_TARGET_PCT\", target_pct)"
+            }
+          ]
+        },
+        "MAX_ENTRY_DISTANCE_PCT": {
+          "alias_group": [
+            "max_entry_distance_pct"
+          ],
+          "aliases": [
+            "PUMP_ENTRY_MAX_DISTANCE_PCT"
+          ],
+          "default": "0.35",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 373,
+              "snippet": "max_entry_distance_pct=env_float_any([\"PUMP_ENTRY_MAX_DISTANCE_PCT\", \"MAX_ENTRY_DISTANCE_PCT\"], 0.35),"
+            }
+          ]
+        },
+        "MIN_ENTRY_NOTIONAL_USDT": {
+          "alias_group": [
+            "min_entry_notional"
+          ],
+          "aliases": [
+            "PUMP_MIN_ENTRY_NOTIONAL_USDT"
+          ],
+          "default": "100.0",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 329,
+              "snippet": "min_entry_notional_usdt=env_float_any([\"PUMP_MIN_ENTRY_NOTIONAL_USDT\", \"MIN_ENTRY_NOTIONAL_USDT\"], 100.0),"
+            },
+            {
+              "file": "config.py",
+              "line": 410,
+              "snippet": "min_entry_notional_usdt=env_float_any([\"PUMP_MIN_ENTRY_NOTIONAL_USDT\", \"MIN_ENTRY_NOTIONAL_USDT\"], 100.0),"
+            },
+            {
+              "file": "oms/config.py",
+              "line": 256,
+              "snippet": "min_entry_notional_usdt=env_float_any([\"PUMP_MIN_ENTRY_NOTIONAL_USDT\", \"MIN_ENTRY_NOTIONAL_USDT\"], 100.0),"
+            }
+          ]
+        },
+        "MIN_OI_TO_VOL_RATIO": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "0.0",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 476,
+              "snippet": "oi_min_to_vol_ratio = max(0.0, env_float(\"MIN_OI_TO_VOL_RATIO\", 0.0))"
+            }
+          ]
+        },
+        "MIN_OI_USDT": {
+          "alias_group": [
+            "min_oi_notional"
+          ],
+          "aliases": [
+            "PUMP_MIN_OI_NOTIONAL_USDT"
+          ],
+          "default": "0.0",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 475,
+              "snippet": "oi_min_usdt = max(0.0, env_float_any([\"MIN_OI_USDT\", \"PUMP_MIN_OI_NOTIONAL_USDT\"], 0.0))"
+            }
+          ]
+        },
+        "MIN_POS_FOR_TRAIN": {
+          "alias_group": [],
+          "aliases": [],
+          "default": null,
+          "from_code": true,
+          "from_compose": false,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 483,
+              "snippet": "env_int(\"MIN_POS_FOR_TRAIN\", env_int(\"AI_MIN_POS_SAMPLES\", 30)),"
+            }
+          ]
+        },
+        "MIN_POS_SAMPLES_BOOTSTRAP": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "5",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 533,
+              "snippet": "env_int_any([\"AI_MIN_POS_SAMPLES_BOOTSTRAP\", \"MIN_POS_SAMPLES_BOOTSTRAP\"], 5),"
+            }
+          ]
+        },
+        "MIN_POS_SAMPLES_BOOTSTRAP_UNTIL_LABELS": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "1000",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 537,
+              "snippet": "env_int(\"MIN_POS_SAMPLES_BOOTSTRAP_UNTIL_LABELS\", 1000),"
+            }
+          ]
+        },
+        "MIN_SAMPLES_FOR_TRAIN": {
+          "alias_group": [],
+          "aliases": [],
+          "default": null,
+          "from_code": true,
+          "from_compose": false,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 479,
+              "snippet": "env_int(\"MIN_SAMPLES_FOR_TRAIN\", env_int(\"AI_MIN_TRAIN_SAMPLES\", env_int(\"AI_TRAIN_MIN_SAMPLES\", 500))),"
+            }
+          ]
+        },
+        "NAUTILUS_ACCOUNT_TYPE": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "usdt_future",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 406,
+              "snippet": "account_type_raw=os.getenv(\"NAUTILUS_ACCOUNT_TYPE\", \"usdt_future\").strip(),"
+            }
+          ]
+        },
+        "NAUTILUS_CACHE_DB": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "/app/cache",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "oms/config.py",
+              "line": 233,
+              "snippet": "cache_db_path=os.getenv(\"NAUTILUS_CACHE_DB\", \"/app/cache\").strip(),"
+            }
+          ]
+        },
+        "NAUTILUS_ISOLATED_MARGIN": {
+          "alias_group": [],
+          "aliases": [],
+          "default": null,
+          "from_code": true,
+          "from_compose": false,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 408,
+              "snippet": "isolated_margin=env_bool(\"NAUTILUS_ISOLATED_MARGIN\", os.getenv(\"PUMP_ISOLATED_MARGIN\", \"1\")),"
+            }
+          ]
+        },
+        "NAUTILUS_RECONCILIATION": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "1",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "oms/config.py",
+              "line": 234,
+              "snippet": "reconciliation=env_bool(\"NAUTILUS_RECONCILIATION\", \"1\"),"
+            }
+          ]
+        },
+        "NAUTILUS_RECONCILIATION_LOOKBACK_MINS": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "0",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "oms/config.py",
+              "line": 200,
+              "snippet": "lookback_raw = env_int(\"NAUTILUS_RECONCILIATION_LOOKBACK_MINS\", 0)"
+            }
+          ]
+        },
+        "NAUTILUS_STRATEGY_ID": {
+          "alias_group": [
+            "strategy_id"
+          ],
+          "aliases": [
+            "OMS_STRATEGY_ID",
+            "STRATEGY_ID"
+          ],
+          "default": null,
+          "from_code": true,
+          "from_compose": false,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "oms/config.py",
+              "line": 208,
+              "snippet": "or os.getenv(\"NAUTILUS_STRATEGY_ID\")"
+            }
+          ]
+        },
+        "NAUTILUS_WORKING_TYPE": {
+          "alias_group": [],
+          "aliases": [],
+          "default": null,
+          "from_code": true,
+          "from_compose": false,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 407,
+              "snippet": "working_type=os.getenv(\"NAUTILUS_WORKING_TYPE\", os.getenv(\"PUMP_WORKING_TYPE\", \"MARK_PRICE\")).strip().upper(),"
+            }
+          ]
+        },
+        "OI_CACHE_TTL_SEC": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "45",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 474,
+              "snippet": "oi_cache_ttl_sec = max(5, env_int(\"OI_CACHE_TTL_SEC\", 45))"
+            }
+          ]
+        },
+        "OI_ENFORCE_STAGE": {
+          "alias_group": [
+            "oi_enforce_stage"
+          ],
+          "aliases": [
+            "PUMP_OI_ENFORCE_STAGE"
+          ],
+          "default": null,
+          "from_code": true,
+          "from_compose": false,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 466,
+              "snippet": "oi_enforce_stage = os.getenv(\"OI_ENFORCE_STAGE\", os.getenv(\"PUMP_OI_ENFORCE_STAGE\", \"arm\")).strip().lower()"
+            }
+          ]
+        },
+        "OMS_EXIT_REPAIR_MIN_INTERVAL_SEC": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "30",
+          "from_code": true,
+          "from_compose": false,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "oms/config.py",
+              "line": 248,
+              "snippet": "exit_repair_min_interval_sec=max(1, env_int(\"OMS_EXIT_REPAIR_MIN_INTERVAL_SEC\", 30)),"
+            }
+          ]
+        },
+        "OMS_EXIT_STATE_TTL_SEC": {
+          "alias_group": [],
+          "aliases": [],
+          "default": null,
+          "from_code": true,
+          "from_compose": false,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "oms/config.py",
+              "line": 249,
+              "snippet": "exit_state_ttl_sec=max(60, env_int(\"OMS_EXIT_STATE_TTL_SEC\", 7 * 24 * 60 * 60)),"
+            }
+          ]
+        },
+        "OMS_GTD_MIN_AHEAD_SEC": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "610",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "oms/config.py",
+              "line": 263,
+              "snippet": "gtd_min_ahead_sec=max(605, env_int(\"OMS_GTD_MIN_AHEAD_SEC\", 610)),"
+            }
+          ]
+        },
+        "OMS_HEALTH_HOST": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "0.0.0.0",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "oms/config.py",
+              "line": 268,
+              "snippet": "health_host=os.getenv(\"OMS_HEALTH_HOST\", \"0.0.0.0\").strip() or \"0.0.0.0\","
+            }
+          ]
+        },
+        "OMS_HEALTH_PORT": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "8080",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "oms/config.py",
+              "line": 269,
+              "snippet": "health_port=max(1, env_int(\"OMS_HEALTH_PORT\", 8080)),"
+            }
+          ]
+        },
+        "OMS_MAX_REPAIR_PER_CYCLE": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "20",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "oms/config.py",
+              "line": 247,
+              "snippet": "max_repair_per_cycle=max(1, env_int(\"OMS_MAX_REPAIR_PER_CYCLE\", 20)),"
+            }
+          ]
+        },
+        "OMS_MODE": {
+          "alias_group": [],
+          "aliases": [],
+          "default": null,
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "oms/config.py",
+              "line": 196,
+              "snippet": "oms_mode = os.getenv(\"OMS_MODE\", os.getenv(\"EXECUTOR_MODE\", \"nautilus_oms\")).strip().lower()"
+            }
+          ]
+        },
+        "OMS_OPEN_CHECK_INTERVAL_SEC": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "0",
+          "from_code": true,
+          "from_compose": false,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "oms/config.py",
+              "line": 266,
+              "snippet": "open_check_interval_sec=max(0, env_int(\"OMS_OPEN_CHECK_INTERVAL_SEC\", 0)),"
+            }
+          ]
+        },
+        "OMS_RECONCILE_INTERVAL_SEC": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "15",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "oms/config.py",
+              "line": 244,
+              "snippet": "env_int_any([\"OMS_RECONCILE_INTERVAL_SEC\", \"ARM_CHECK_INTERVAL_SEC\"], 15),"
+            },
+            {
+              "file": "oms/config.py",
+              "line": 252,
+              "snippet": "env_int_any([\"OMS_RECONCILE_INTERVAL_SEC\", \"ARM_CHECK_INTERVAL_SEC\"], 15),"
+            }
+          ]
+        },
+        "OMS_REPAIR_EXITS": {
+          "alias_group": [
+            "repair_exits"
+          ],
+          "aliases": [
+            "EXIT_REPAIR_ENABLED"
+          ],
+          "default": null,
+          "from_code": true,
+          "from_compose": false,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "oms/config.py",
+              "line": 246,
+              "snippet": "repair_exits=env_bool(\"OMS_REPAIR_EXITS\", os.getenv(\"EXIT_REPAIR_ENABLED\", \"1\")),"
+            },
+            {
+              "file": "oms/config.py",
+              "line": 254,
+              "snippet": "exit_repair_enabled=env_bool(\"OMS_REPAIR_EXITS\", os.getenv(\"EXIT_REPAIR_ENABLED\", \"1\")),"
+            }
+          ]
+        },
+        "OMS_SNAPSHOT_ORDERS": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "0",
+          "from_code": true,
+          "from_compose": false,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "oms/config.py",
+              "line": 265,
+              "snippet": "snapshot_orders=env_bool(\"OMS_SNAPSHOT_ORDERS\", \"0\"),"
+            }
+          ]
+        },
+        "OMS_STRATEGY_ID": {
+          "alias_group": [
+            "strategy_id"
+          ],
+          "aliases": [
+            "NAUTILUS_STRATEGY_ID",
+            "STRATEGY_ID"
+          ],
+          "default": null,
+          "from_code": true,
+          "from_compose": false,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "oms/config.py",
+              "line": 206,
+              "snippet": "os.getenv(\"OMS_STRATEGY_ID\")"
+            }
+          ]
+        },
+        "OMS_SYMBOL_ALLOWLIST": {
+          "alias_group": [],
+          "aliases": [],
+          "default": null,
+          "from_code": true,
+          "from_compose": false,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "oms/config.py",
+              "line": 203,
+              "snippet": "allowlist_raw = os.getenv(\"OMS_SYMBOL_ALLOWLIST\", os.getenv(\"PUMP_SYMBOL_ALLOWLIST\", \"\")).strip()"
+            }
+          ]
+        },
+        "OMS_TTL_SEC": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "60",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "oms/config.py",
+              "line": 264,
+              "snippet": "oms_ttl_sec=max(1, env_int_any([\"OMS_TTL_SEC\", \"PUMP_ARM_TTL_SEC\", \"ARM_TTL_SEC\"], 60)),"
+            }
+          ]
+        },
+        "OMS_USE_BRACKET_ENTRY": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "1",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "oms/config.py",
+              "line": 261,
+              "snippet": "use_bracket_entry=env_bool(\"OMS_USE_BRACKET_ENTRY\", \"1\"),"
+            }
+          ]
+        },
+        "OMS_USE_GTD": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "1",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "oms/config.py",
+              "line": 262,
+              "snippet": "use_gtd=env_bool(\"OMS_USE_GTD\", \"1\"),"
+            }
+          ]
+        },
+        "PGID": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "1000",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "oms/main.py",
+              "line": 44,
+              "snippet": "gid = int(os.getenv(\"PGID\", \"1000\"))"
+            }
+          ]
+        },
+        "PRODUCER_DEBUG_SAMPLE_RATE": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "0.0",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 383,
+              "snippet": "producer_debug_sample_rate=max(0.0, min(1.0, env_float(\"PRODUCER_DEBUG_SAMPLE_RATE\", 0.0))),"
+            }
+          ]
+        },
+        "PUID": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "1000",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "oms/main.py",
+              "line": 43,
+              "snippet": "uid = int(os.getenv(\"PUID\", \"1000\"))"
+            }
+          ]
+        },
+        "PUMP_ARM_TTL_SEC": {
+          "alias_group": [
+            "arm_ttl"
+          ],
+          "aliases": [
+            "ARM_TTL_SEC"
+          ],
+          "default": "60",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 364,
+              "snippet": "arm_ttl_sec=env_int_any([\"PUMP_ARM_TTL_SEC\", \"ARM_TTL_SEC\"], 60),"
+            },
+            {
+              "file": "oms/config.py",
+              "line": 264,
+              "snippet": "oms_ttl_sec=max(1, env_int_any([\"OMS_TTL_SEC\", \"PUMP_ARM_TTL_SEC\", \"ARM_TTL_SEC\"], 60)),"
+            }
+          ]
+        },
+        "PUMP_CLEANUP_INTERVAL_SEC": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "60",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 377,
+              "snippet": "pump_cleanup_interval_sec=env_int(\"PUMP_CLEANUP_INTERVAL_SEC\", 60),"
+            }
+          ]
+        },
+        "PUMP_COOLDOWN_MINUTES": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "60",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 327,
+              "snippet": "cooldown_minutes=env_int(\"PUMP_COOLDOWN_MINUTES\", 60),"
+            },
+            {
+              "file": "config.py",
+              "line": 413,
+              "snippet": "cooldown_sec=env_int(\"EXECUTOR_COOLDOWN_SEC\", env_int(\"PUMP_COOLDOWN_MINUTES\", 60) * 60),"
+            },
+            {
+              "file": "oms/config.py",
+              "line": 258,
+              "snippet": "cooldown_sec=max(0, env_int(\"EXECUTOR_COOLDOWN_SEC\", env_int(\"PUMP_COOLDOWN_MINUTES\", 60) * 60)),"
+            }
+          ]
+        },
+        "PUMP_ENABLE_FUNDING_FILTER": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "1",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 340,
+              "snippet": "enable_funding_filter=env_bool(\"PUMP_ENABLE_FUNDING_FILTER\", \"1\"),"
+            }
+          ]
+        },
+        "PUMP_ENABLE_OI_FILTER": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "1",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 345,
+              "snippet": "enable_oi_filter=env_bool(\"PUMP_ENABLE_OI_FILTER\", \"1\"),"
+            }
+          ]
+        },
+        "PUMP_ENABLE_TP": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "1",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 332,
+              "snippet": "enable_tp=env_bool(\"PUMP_ENABLE_TP\", \"1\"),"
+            }
+          ]
+        },
+        "PUMP_ENABLE_TRAILING": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "1",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 333,
+              "snippet": "enable_trailing=env_bool(\"PUMP_ENABLE_TRAILING\", \"1\"),"
+            }
+          ]
+        },
+        "PUMP_ENTRY_BUFFER_PCT": {
+          "alias_group": [
+            "entry_buffer_pct"
+          ],
+          "aliases": [
+            "ENTRY_BUFFER_PCT"
+          ],
+          "default": "0.05",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 366,
+              "snippet": "entry_buffer_pct=env_float_any([\"PUMP_ENTRY_BUFFER_PCT\", \"ENTRY_BUFFER_PCT\"], 0.05),"
+            }
+          ]
+        },
+        "PUMP_ENTRY_MAX_DISTANCE_PCT": {
+          "alias_group": [
+            "max_entry_distance_pct"
+          ],
+          "aliases": [
+            "MAX_ENTRY_DISTANCE_PCT"
+          ],
+          "default": "0.35",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 373,
+              "snippet": "max_entry_distance_pct=env_float_any([\"PUMP_ENTRY_MAX_DISTANCE_PCT\", \"MAX_ENTRY_DISTANCE_PCT\"], 0.35),"
+            }
+          ]
+        },
+        "PUMP_EXCLUDE": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "",
+          "from_code": true,
+          "from_compose": false,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 321,
+              "snippet": "exclude_symbols={s.strip().upper() for s in os.getenv(\"PUMP_EXCLUDE\", \"\").split(\",\") if s.strip()},"
+            }
+          ]
+        },
+        "PUMP_FUNDING_ABS_MAX": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "0.01",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 342,
+              "snippet": "funding_abs_max=env_float(\"PUMP_FUNDING_ABS_MAX\", 0.01),"
+            }
+          ]
+        },
+        "PUMP_FUNDING_MAX_LONG": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "0.0025",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 343,
+              "snippet": "funding_max_long=env_float(\"PUMP_FUNDING_MAX_LONG\", 0.0025),"
+            }
+          ]
+        },
+        "PUMP_FUNDING_MIN_SHORT": {
+          "alias_group": [],
+          "aliases": [],
+          "default": null,
+          "from_code": true,
+          "from_compose": false,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 344,
+              "snippet": "funding_min_short=env_float(\"PUMP_FUNDING_MIN_SHORT\", -0.0025),"
+            }
+          ]
+        },
+        "PUMP_FUNDING_REFRESH_SEC": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "60",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 341,
+              "snippet": "funding_refresh_sec=env_int(\"PUMP_FUNDING_REFRESH_SEC\", 60),"
+            }
+          ]
+        },
+        "PUMP_HTTP_TIMEOUT": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "15.0",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 322,
+              "snippet": "http_timeout=env_float(\"PUMP_HTTP_TIMEOUT\", 15.0),"
+            },
+            {
+              "file": "config.py",
+              "line": 547,
+              "snippet": "http_timeout=env_float(\"PUMP_HTTP_TIMEOUT\", 15.0),"
+            }
+          ]
+        },
+        "PUMP_INTERVAL": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "1m",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 317,
+              "snippet": "interval=os.getenv(\"PUMP_INTERVAL\", \"1m\").strip(),"
+            }
+          ]
+        },
+        "PUMP_ISOLATED_MARGIN": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "1",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 331,
+              "snippet": "isolated_margin=env_bool(\"PUMP_ISOLATED_MARGIN\", \"1\"),"
+            },
+            {
+              "file": "config.py",
+              "line": 408,
+              "snippet": "isolated_margin=env_bool(\"NAUTILUS_ISOLATED_MARGIN\", os.getenv(\"PUMP_ISOLATED_MARGIN\", \"1\")),"
+            }
+          ]
+        },
+        "PUMP_KLINES_LIMIT": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "200",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 318,
+              "snippet": "klines_limit=env_int(\"PUMP_KLINES_LIMIT\", 200),"
+            }
+          ]
+        },
+        "PUMP_LEVERAGE": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "5",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 330,
+              "snippet": "leverage=env_int(\"PUMP_LEVERAGE\", 5),"
+            }
+          ]
+        },
+        "PUMP_MAX_OPEN_POSITIONS": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "1",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 326,
+              "snippet": "max_open_positions=env_int(\"PUMP_MAX_OPEN_POSITIONS\", 1),"
+            },
+            {
+              "file": "config.py",
+              "line": 412,
+              "snippet": "max_open_positions=env_int(\"EXECUTOR_MAX_OPEN_POSITIONS\", env_int(\"PUMP_MAX_OPEN_POSITIONS\", 1)),"
+            },
+            {
+              "file": "oms/config.py",
+              "line": 257,
+              "snippet": "max_open_positions=env_int(\"EXECUTOR_MAX_OPEN_POSITIONS\", env_int(\"PUMP_MAX_OPEN_POSITIONS\", 1)),"
+            }
+          ]
+        },
+        "PUMP_MAX_SPREAD_BPS": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "8.0",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 301,
+              "snippet": "legacy_spread_bps = env_float(\"PUMP_MAX_SPREAD_BPS\", 8.0)"
+            }
+          ]
+        },
+        "PUMP_MIN_ENTRY_NOTIONAL_USDT": {
+          "alias_group": [
+            "min_entry_notional"
+          ],
+          "aliases": [
+            "MIN_ENTRY_NOTIONAL_USDT"
+          ],
+          "default": "100.0",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 329,
+              "snippet": "min_entry_notional_usdt=env_float_any([\"PUMP_MIN_ENTRY_NOTIONAL_USDT\", \"MIN_ENTRY_NOTIONAL_USDT\"], 100.0),"
+            },
+            {
+              "file": "config.py",
+              "line": 410,
+              "snippet": "min_entry_notional_usdt=env_float_any([\"PUMP_MIN_ENTRY_NOTIONAL_USDT\", \"MIN_ENTRY_NOTIONAL_USDT\"], 100.0),"
+            },
+            {
+              "file": "oms/config.py",
+              "line": 256,
+              "snippet": "min_entry_notional_usdt=env_float_any([\"PUMP_MIN_ENTRY_NOTIONAL_USDT\", \"MIN_ENTRY_NOTIONAL_USDT\"], 100.0),"
+            }
+          ]
+        },
+        "PUMP_MIN_OI_CHANGE_PCT": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "3.0",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 348,
+              "snippet": "oi_min_change_pct=env_float_any([\"PUMP_MIN_OI_CHANGE_PCT\", \"PUMP_OI_MIN_CHANGE_PCT\"], 3.0),"
+            }
+          ]
+        },
+        "PUMP_MIN_OI_NOTIONAL_USDT": {
+          "alias_group": [
+            "min_oi_notional"
+          ],
+          "aliases": [
+            "MIN_OI_USDT"
+          ],
+          "default": "0.0",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 351,
+              "snippet": "env_float_any([\"PUMP_MIN_OI_NOTIONAL_USDT\", \"PUMP_OI_MIN_NOTIONAL_USDT\"], 0.0),"
+            },
+            {
+              "file": "config.py",
+              "line": 475,
+              "snippet": "oi_min_usdt = max(0.0, env_float_any([\"MIN_OI_USDT\", \"PUMP_MIN_OI_NOTIONAL_USDT\"], 0.0))"
+            }
+          ]
+        },
+        "PUMP_MIN_QUOTE_VOL_24H": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "8000000.0",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 320,
+              "snippet": "min_quote_vol_24h=env_float(\"PUMP_MIN_QUOTE_VOL_24H\", 8_000_000.0),"
+            }
+          ]
+        },
+        "PUMP_OI_ALLOW_INSUFFICIENT": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "0",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 353,
+              "snippet": "oi_allow_insufficient=env_bool(\"PUMP_OI_ALLOW_INSUFFICIENT\", \"0\"),"
+            }
+          ]
+        },
+        "PUMP_OI_ENFORCE_STAGE": {
+          "alias_group": [
+            "oi_enforce_stage"
+          ],
+          "aliases": [
+            "OI_ENFORCE_STAGE"
+          ],
+          "default": "arm",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 298,
+              "snippet": "oi_enforce_stage = os.getenv(\"PUMP_OI_ENFORCE_STAGE\", \"arm\").strip().lower()"
+            },
+            {
+              "file": "config.py",
+              "line": 466,
+              "snippet": "oi_enforce_stage = os.getenv(\"OI_ENFORCE_STAGE\", os.getenv(\"PUMP_OI_ENFORCE_STAGE\", \"arm\")).strip().lower()"
+            }
+          ]
+        },
+        "PUMP_OI_MIN_CHANGE_PCT": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "3.0",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 348,
+              "snippet": "oi_min_change_pct=env_float_any([\"PUMP_MIN_OI_CHANGE_PCT\", \"PUMP_OI_MIN_CHANGE_PCT\"], 3.0),"
+            }
+          ]
+        },
+        "PUMP_OI_MIN_NOTIONAL_USDT": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "0.0",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 351,
+              "snippet": "env_float_any([\"PUMP_MIN_OI_NOTIONAL_USDT\", \"PUMP_OI_MIN_NOTIONAL_USDT\"], 0.0),"
+            }
+          ]
+        },
+        "PUMP_OI_REFRESH_SEC": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "60",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 346,
+              "snippet": "oi_refresh_sec=env_int(\"PUMP_OI_REFRESH_SEC\", 60),"
+            }
+          ]
+        },
+        "PUMP_OI_WINDOW_MINUTES": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "15",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 347,
+              "snippet": "oi_window_minutes=env_int(\"PUMP_OI_WINDOW_MINUTES\", 15),"
+            }
+          ]
+        },
+        "PUMP_RECENT_LOOKBACK": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "5",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 368,
+              "snippet": "pump_recent_lookback=env_int(\"PUMP_RECENT_LOOKBACK\", 5),"
+            }
+          ]
+        },
+        "PUMP_REQUIRE_OI_ON_ARM": {
+          "alias_group": [
+            "require_oi_on_arm"
+          ],
+          "aliases": [
+            "REQUIRE_OI_ON_ARM"
+          ],
+          "default": "1",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 355,
+              "snippet": "require_oi_on_arm=env_bool(\"PUMP_REQUIRE_OI_ON_ARM\", \"1\"),"
+            },
+            {
+              "file": "config.py",
+              "line": 470,
+              "snippet": "os.getenv(\"REQUIRE_OI_ON_ARM\", os.getenv(\"PUMP_REQUIRE_OI_ON_ARM\", \"0\")),"
+            }
+          ]
+        },
+        "PUMP_SCORE_MIN_ARM": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "0.75",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 363,
+              "snippet": "score_min_arm=env_float_any([\"PUMP_SCORE_MIN_ARM\", \"SCORE_MIN_ARM\"], 0.75),"
+            }
+          ]
+        },
+        "PUMP_SKIP_RECENT_PCT": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "1.5",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 367,
+              "snippet": "pump_skip_recent_pct=env_float_any([\"PUMP_SKIP_RECENT_PUMP_PCT\", \"PUMP_SKIP_RECENT_PCT\"], 1.5),"
+            }
+          ]
+        },
+        "PUMP_SKIP_RECENT_PUMP_PCT": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "1.5",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 367,
+              "snippet": "pump_skip_recent_pct=env_float_any([\"PUMP_SKIP_RECENT_PUMP_PCT\", \"PUMP_SKIP_RECENT_PCT\"], 1.5),"
+            }
+          ]
+        },
+        "PUMP_SL_PCT": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "1.0",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 335,
+              "snippet": "sl_pct=env_float(\"PUMP_SL_PCT\", 1.0),"
+            }
+          ]
+        },
+        "PUMP_STATE_PATH": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "./pump_futures_state.json",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 375,
+              "snippet": "state_path=os.getenv(\"PUMP_STATE_PATH\", \"./pump_futures_state.json\").strip(),"
+            }
+          ]
+        },
+        "PUMP_SYMBOL_ALLOWLIST": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "",
+          "from_code": true,
+          "from_compose": false,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "oms/config.py",
+              "line": 203,
+              "snippet": "allowlist_raw = os.getenv(\"OMS_SYMBOL_ALLOWLIST\", os.getenv(\"PUMP_SYMBOL_ALLOWLIST\", \"\")).strip()"
+            }
+          ]
+        },
+        "PUMP_THR_BB_PCT_B_MIN": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "0.6",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 361,
+              "snippet": "thr_bb_pct_b_min=env_float(\"PUMP_THR_BB_PCT_B_MIN\", 0.60),"
+            }
+          ]
+        },
+        "PUMP_THR_PRICE_POS_MIN": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "0.55",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 360,
+              "snippet": "thr_price_pos_min=env_float(\"PUMP_THR_PRICE_POS_MIN\", 0.55),"
+            }
+          ]
+        },
+        "PUMP_THR_RET1_MAX_PCT": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "1.2",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 362,
+              "snippet": "thr_ret1_max_pct=env_float(\"PUMP_THR_RET1_MAX_PCT\", 1.2),"
+            }
+          ]
+        },
+        "PUMP_THR_RSI_MAX": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "78.0",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 359,
+              "snippet": "thr_rsi_max=env_float(\"PUMP_THR_RSI_MAX\", 78.0),"
+            }
+          ]
+        },
+        "PUMP_THR_RSI_MIN": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "52.0",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 358,
+              "snippet": "thr_rsi_min=env_float(\"PUMP_THR_RSI_MIN\", 52.0),"
+            }
+          ]
+        },
+        "PUMP_THR_VOL_RATIO_ENTRY": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "2.5",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 357,
+              "snippet": "thr_vol_ratio_entry=env_float(\"PUMP_THR_VOL_RATIO_ENTRY\", 2.5),"
+            }
+          ]
+        },
+        "PUMP_THR_VOL_RATIO_WATCH": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "1.8",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 356,
+              "snippet": "thr_vol_ratio_watch=env_float(\"PUMP_THR_VOL_RATIO_WATCH\", 1.8),"
+            }
+          ]
+        },
+        "PUMP_TP_PCT": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "2.0",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 334,
+              "snippet": "tp_pct=env_float(\"PUMP_TP_PCT\", 2.0),"
+            }
+          ]
+        },
+        "PUMP_TRAIL_ACTIVATE_PCT": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "0.8",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 337,
+              "snippet": "trail_activate_pct=env_float(\"PUMP_TRAIL_ACTIVATE_PCT\", 0.8),"
+            }
+          ]
+        },
+        "PUMP_TRAIL_CALLBACK_RATE": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "0.8",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 338,
+              "snippet": "trail_callback_rate=env_float(\"PUMP_TRAIL_CALLBACK_RATE\", 0.8),"
+            }
+          ]
+        },
+        "PUMP_TRIGGER_GAP_TICKS": {
+          "alias_group": [
+            "trigger_gap_ticks"
+          ],
+          "aliases": [
+            "TRIGGER_GAP_TICKS"
+          ],
+          "default": "2",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 411,
+              "snippet": "trigger_gap_ticks=max(1, env_int_any([\"PUMP_TRIGGER_GAP_TICKS\", \"TRIGGER_GAP_TICKS\"], 2)),"
+            },
+            {
+              "file": "oms/config.py",
+              "line": 255,
+              "snippet": "trigger_gap_ticks=max(1, env_int_any([\"TRIGGER_GAP_TICKS\", \"PUMP_TRIGGER_GAP_TICKS\"], 2)),"
+            }
+          ]
+        },
+        "PUMP_UNIVERSE_TOP_N": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "60",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 319,
+              "snippet": "universe_top_n=env_int(\"PUMP_UNIVERSE_TOP_N\", 60),"
+            }
+          ]
+        },
+        "PUMP_USDT_NOTIONAL_PER_TRADE": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "120.0",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 328,
+              "snippet": "usdt_notional_per_trade=env_float(\"PUMP_USDT_NOTIONAL_PER_TRADE\", 120.0),"
+            }
+          ]
+        },
+        "PUMP_WATCH_APPLY_VETO": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "0",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 370,
+              "snippet": "watch_apply_veto=env_bool(\"PUMP_WATCH_APPLY_VETO\", \"0\"),"
+            }
+          ]
+        },
+        "PUMP_WORKING_TYPE": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "MARK_PRICE",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 336,
+              "snippet": "working_type=os.getenv(\"PUMP_WORKING_TYPE\", \"MARK_PRICE\").strip().upper(),"
+            },
+            {
+              "file": "config.py",
+              "line": 407,
+              "snippet": "working_type=os.getenv(\"NAUTILUS_WORKING_TYPE\", os.getenv(\"PUMP_WORKING_TYPE\", \"MARK_PRICE\")).strip().upper(),"
+            }
+          ]
+        },
+        "PUMP_WS_MAX_STREAMS_PER_CONN": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "40",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 325,
+              "snippet": "ws_max_streams_per_conn=env_int(\"PUMP_WS_MAX_STREAMS_PER_CONN\", 40),"
+            }
+          ]
+        },
+        "PUMP_WS_RECONNECT_MAX": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "30.0",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 324,
+              "snippet": "ws_reconnect_max=env_float(\"PUMP_WS_RECONNECT_MAX\", 30.0),"
+            }
+          ]
+        },
+        "PUMP_WS_RECONNECT_MIN": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "1.0",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 323,
+              "snippet": "ws_reconnect_min=env_float(\"PUMP_WS_RECONNECT_MIN\", 1.0),"
+            }
+          ]
+        },
+        "REDIS_BRPOP_TIMEOUT_SEC": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "5",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 404,
+              "snippet": "brpop_timeout_sec=env_int(\"REDIS_BRPOP_TIMEOUT_SEC\", 5),"
+            },
+            {
+              "file": "config.py",
+              "line": 548,
+              "snippet": "brpop_timeout_sec=max(1, env_int(\"REDIS_BRPOP_TIMEOUT_SEC\", 5)),"
+            },
+            {
+              "file": "oms/config.py",
+              "line": 232,
+              "snippet": "brpop_timeout_sec=max(1, env_int(\"REDIS_BRPOP_TIMEOUT_SEC\", 5)),"
+            }
+          ]
+        },
+        "REDIS_DLQ_KEY": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "pump_hunter:dead_letters",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 399,
+              "snippet": "redis_dlq_key=os.getenv(\"REDIS_DLQ_KEY\", \"pump_hunter:dead_letters\").strip(),"
+            },
+            {
+              "file": "oms/config.py",
+              "line": 227,
+              "snippet": "redis_dlq_key=os.getenv(\"REDIS_DLQ_KEY\", \"pump_hunter:dead_letters\").strip(),"
+            }
+          ]
+        },
+        "REDIS_PROCESSED_PREFIX": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "processed:",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 400,
+              "snippet": "processed_prefix=os.getenv(\"REDIS_PROCESSED_PREFIX\", \"processed:\").strip(),"
+            },
+            {
+              "file": "oms/config.py",
+              "line": 228,
+              "snippet": "processed_prefix=os.getenv(\"REDIS_PROCESSED_PREFIX\", \"processed:\").strip(),"
+            }
+          ]
+        },
+        "REDIS_QUEUE_KEY": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "pump_hunter:signals",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 311,
+              "snippet": "redis_queue_key=os.getenv(\"REDIS_QUEUE_KEY\", \"pump_hunter:signals\").strip(),"
+            },
+            {
+              "file": "config.py",
+              "line": 398,
+              "snippet": "redis_queue_key=os.getenv(\"REDIS_QUEUE_KEY\", \"pump_hunter:signals\").strip(),"
+            },
+            {
+              "file": "config.py",
+              "line": 490,
+              "snippet": "redis_entry_queue_key=os.getenv(\"REDIS_QUEUE_KEY\", \"pump_hunter:signals\").strip(),"
+            },
+            {
+              "file": "oms/config.py",
+              "line": 226,
+              "snippet": "redis_queue_key=os.getenv(\"REDIS_QUEUE_KEY\", \"pump_hunter:signals\").strip(),"
+            }
+          ]
+        },
+        "REDIS_URL": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "redis://redis:6379/0",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 310,
+              "snippet": "redis_url=os.getenv(\"REDIS_URL\", \"redis://redis:6379/0\").strip(),"
+            },
+            {
+              "file": "config.py",
+              "line": 397,
+              "snippet": "redis_url=os.getenv(\"REDIS_URL\", \"redis://redis:6379/0\").strip(),"
+            },
+            {
+              "file": "config.py",
+              "line": 488,
+              "snippet": "redis_url=os.getenv(\"REDIS_URL\", \"redis://redis:6379/0\").strip(),"
+            },
+            {
+              "file": "oms/config.py",
+              "line": 225,
+              "snippet": "redis_url=os.getenv(\"REDIS_URL\", \"redis://redis:6379/0\").strip(),"
+            }
+          ]
+        },
+        "REDIS_WATCH_QUEUE_KEY": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "pump_hunter:watch",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 312,
+              "snippet": "redis_watch_queue_key=os.getenv(\"REDIS_WATCH_QUEUE_KEY\", \"pump_hunter:watch\").strip(),"
+            },
+            {
+              "file": "config.py",
+              "line": 489,
+              "snippet": "redis_watch_queue_key=os.getenv(\"REDIS_WATCH_QUEUE_KEY\", \"pump_hunter:watch\").strip(),"
+            }
+          ]
+        },
+        "REQUIRE_OI_ON_ARM": {
+          "alias_group": [
+            "require_oi_on_arm"
+          ],
+          "aliases": [
+            "PUMP_REQUIRE_OI_ON_ARM"
+          ],
+          "default": null,
+          "from_code": true,
+          "from_compose": false,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 470,
+              "snippet": "os.getenv(\"REQUIRE_OI_ON_ARM\", os.getenv(\"PUMP_REQUIRE_OI_ON_ARM\", \"0\")),"
+            }
+          ]
+        },
+        "SAFETY_CLOSE_ON_EXIT_FAIL": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "0",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 415,
+              "snippet": "safety_close_on_exit_fail=env_bool(\"SAFETY_CLOSE_ON_EXIT_FAIL\", \"0\"),"
+            }
+          ]
+        },
+        "SCORE_MIN_ARM": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "0.75",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 363,
+              "snippet": "score_min_arm=env_float_any([\"PUMP_SCORE_MIN_ARM\", \"SCORE_MIN_ARM\"], 0.75),"
+            }
+          ]
+        },
+        "SHORT_EXTRA_SCORE": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "0.1",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 374,
+              "snippet": "short_extra_score=env_float(\"SHORT_EXTRA_SCORE\", 0.10),"
+            }
+          ]
+        },
+        "SIGNAL_MODE": {
+          "alias_group": [
+            "signal_mode"
+          ],
+          "aliases": [],
+          "default": "arm",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 295,
+              "snippet": "signal_mode = os.getenv(\"SIGNAL_MODE\", \"arm\").strip().lower()"
+            }
+          ]
+        },
+        "STATE_DIR_CHOWN": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "0",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "oms/main.py",
+              "line": 40,
+              "snippet": "and os.getenv(\"STATE_DIR_CHOWN\", \"0\").strip().lower() in {\"1\", \"true\", \"yes\", \"on\"}"
+            }
+          ]
+        },
+        "STRATEGY_ID": {
+          "alias_group": [
+            "strategy_id"
+          ],
+          "aliases": [
+            "NAUTILUS_STRATEGY_ID",
+            "OMS_STRATEGY_ID"
+          ],
+          "default": null,
+          "from_code": true,
+          "from_compose": false,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "oms/config.py",
+              "line": 207,
+              "snippet": "or os.getenv(\"STRATEGY_ID\")"
+            }
+          ]
+        },
+        "TRADER_ID": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "PHF-001",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "oms/config.py",
+              "line": 204,
+              "snippet": "trader_id = os.getenv(\"TRADER_ID\", \"PHF-001\").strip() or \"PHF-001\""
+            }
+          ]
+        },
+        "TRADE_JOURNAL_PATH": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "/app/state/trades.jsonl",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 422,
+              "snippet": "trade_journal_path=os.getenv(\"TRADE_JOURNAL_PATH\", \"/app/state/trades.jsonl\").strip(),"
+            },
+            {
+              "file": "oms/config.py",
+              "line": 267,
+              "snippet": "trade_journal_path=os.getenv(\"TRADE_JOURNAL_PATH\", \"/app/state/trades.jsonl\").strip(),"
+            }
+          ]
+        },
+        "TRAIN_MAX_NEG_TO_POS_RATIO": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "20",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 541,
+              "snippet": "train_max_neg_to_pos_ratio=max(1, env_int(\"TRAIN_MAX_NEG_TO_POS_RATIO\", 20)),"
+            }
+          ]
+        },
+        "TRIGGER_GAP_TICKS": {
+          "alias_group": [
+            "trigger_gap_ticks"
+          ],
+          "aliases": [
+            "PUMP_TRIGGER_GAP_TICKS"
+          ],
+          "default": "2",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 411,
+              "snippet": "trigger_gap_ticks=max(1, env_int_any([\"PUMP_TRIGGER_GAP_TICKS\", \"TRIGGER_GAP_TICKS\"], 2)),"
+            },
+            {
+              "file": "oms/config.py",
+              "line": 255,
+              "snippet": "trigger_gap_ticks=max(1, env_int_any([\"TRIGGER_GAP_TICKS\", \"PUMP_TRIGGER_GAP_TICKS\"], 2)),"
+            }
+          ]
+        },
+        "WATCH_SCORE_MIN": {
+          "alias_group": [
+            "watch_score_threshold"
+          ],
+          "aliases": [
+            "AI_WATCH_SCORE_MIN",
+            "GK_WATCH_SCORE_THRESHOLD"
+          ],
+          "default": "0.7",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 380,
+              "snippet": "ai_watch_score_min=env_float_any([\"WATCH_SCORE_MIN\", \"AI_WATCH_SCORE_MIN\"], 0.70),"
+            },
+            {
+              "file": "config.py",
+              "line": 436,
+              "snippet": "gk_watch_score_threshold = env_float_any("
+            }
+          ]
+        },
+        "WATCH_SPREAD_MAX_BPS": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "30.0",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 302,
+              "snippet": "watch_spread_bps = env_float(\"WATCH_SPREAD_MAX_BPS\", 30.0)"
+            }
+          ]
+        }
+      }
+    },
+    "pump_hunter_producer": {
+      "conflicts": [],
+      "description": "Streams market data, applies filters/scoring, and publishes watch/entry candidates.",
+      "dockerfile": "/home/mina/projects/pump/Dockerfile",
+      "scan_mode": "build_context",
+      "scan_root": "/home/mina/projects/pump",
+      "seed_files": [
+        "pump_hunter_futures_ws.py"
+      ],
+      "vars": {
+        "AI_ARM_SCORE_FALLBACK": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "0.78",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 382,
+              "snippet": "ai_arm_score_fallback=env_float(\"AI_ARM_SCORE_FALLBACK\", 0.78),"
+            }
+          ]
+        },
+        "AI_DATA_PATH": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "/app/state/pump_ai.sqlite",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 384,
+              "snippet": "ai_data_path=os.getenv(\"AI_DATA_PATH\", \"/app/state/pump_ai.sqlite\").strip(),"
+            }
+          ]
+        },
+        "AI_ENFORCE": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "1",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 379,
+              "snippet": "ai_enforce=env_bool(\"AI_ENFORCE\", \"1\"),"
+            }
+          ]
+        },
+        "AI_GATEKEEPER_ENABLED": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "1",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 378,
+              "snippet": "ai_gatekeeper_enabled=env_bool(\"AI_GATEKEEPER_ENABLED\", \"1\"),"
+            }
+          ]
+        },
+        "AI_MIN_PUMP_PROB_ARM": {
+          "alias_group": [
+            "prob_threshold"
+          ],
+          "aliases": [
+            "GK_PROB_THRESHOLD"
+          ],
+          "default": "0.85",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 381,
+              "snippet": "ai_min_pump_prob_arm=env_float(\"AI_MIN_PUMP_PROB_ARM\", 0.85),"
+            }
+          ]
+        },
+        "AI_PUMP_HORIZON_MIN": {
+          "alias_group": [],
+          "aliases": [],
+          "default": null,
+          "from_code": true,
+          "from_compose": false,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "ai_store.py",
+              "line": 185,
+              "snippet": "raw = os.getenv(\"AI_PUMP_HORIZON_MIN\")"
+            }
+          ]
+        },
+        "AI_WATCH_SCORE_MIN": {
+          "alias_group": [
+            "watch_score_threshold"
+          ],
+          "aliases": [
+            "GK_WATCH_SCORE_THRESHOLD",
+            "WATCH_SCORE_MIN"
+          ],
+          "default": "0.7",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 380,
+              "snippet": "ai_watch_score_min=env_float_any([\"WATCH_SCORE_MIN\", \"AI_WATCH_SCORE_MIN\"], 0.70),"
+            }
+          ]
+        },
+        "ARM_HIGH_LOOKBACK": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "3",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 365,
+              "snippet": "arm_high_lookback=env_int(\"ARM_HIGH_LOOKBACK\", 3),"
+            }
+          ]
+        },
+        "ARM_SPREAD_MAX_BPS": {
+          "alias_group": [],
+          "aliases": [],
+          "default": null,
+          "from_code": true,
+          "from_compose": false,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 303,
+              "snippet": "arm_spread_bps = env_float(\"ARM_SPREAD_MAX_BPS\", legacy_spread_bps)"
+            }
+          ]
+        },
+        "ARM_TTL_SEC": {
+          "alias_group": [
+            "arm_ttl"
+          ],
+          "aliases": [
+            "PUMP_ARM_TTL_SEC"
+          ],
+          "default": "60",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 364,
+              "snippet": "arm_ttl_sec=env_int_any([\"PUMP_ARM_TTL_SEC\", \"ARM_TTL_SEC\"], 60),"
+            }
+          ]
+        },
+        "BINANCE_API_KEY": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "",
+          "from_code": true,
+          "from_compose": true,
+          "required": true,
+          "secret": true,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 313,
+              "snippet": "api_key=os.getenv(\"BINANCE_API_KEY\", \"\").strip(),"
+            }
+          ]
+        },
+        "BINANCE_API_SECRET": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "",
+          "from_code": true,
+          "from_compose": true,
+          "required": true,
+          "secret": true,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 314,
+              "snippet": "api_secret=os.getenv(\"BINANCE_API_SECRET\", \"\").strip(),"
+            }
+          ]
+        },
+        "BINANCE_FUTURES_TESTNET_API_KEY": {
+          "alias_group": [],
+          "aliases": [],
+          "default": null,
+          "from_code": false,
+          "from_compose": true,
+          "required": true,
+          "secret": true,
+          "used_in": []
+        },
+        "BINANCE_FUTURES_TESTNET_API_SECRET": {
+          "alias_group": [],
+          "aliases": [],
+          "default": null,
+          "from_code": false,
+          "from_compose": true,
+          "required": true,
+          "secret": true,
+          "used_in": []
+        },
+        "DRY_RUN": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "1",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 307,
+              "snippet": "dry_run=env_bool(\"DRY_RUN\", \"1\"),"
+            }
+          ]
+        },
+        "ENABLE_SHORTS": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "0",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 339,
+              "snippet": "enable_shorts=env_bool(\"ENABLE_SHORTS\", \"0\"),"
+            }
+          ]
+        },
+        "ENABLE_USER_STREAM": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "0",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 376,
+              "snippet": "enable_user_stream=env_bool(\"ENABLE_USER_STREAM\", \"0\"),"
+            }
+          ]
+        },
+        "ENTRY_BUFFER_PCT": {
+          "alias_group": [
+            "entry_buffer_pct"
+          ],
+          "aliases": [
+            "PUMP_ENTRY_BUFFER_PCT"
+          ],
+          "default": "0.05",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 366,
+              "snippet": "entry_buffer_pct=env_float_any([\"PUMP_ENTRY_BUFFER_PCT\", \"ENTRY_BUFFER_PCT\"], 0.05),"
+            }
+          ]
+        },
+        "EXECUTION_BACKEND": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "nautilus",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 291,
+              "snippet": "execution_backend = os.getenv(\"EXECUTION_BACKEND\", \"nautilus\").strip().lower()"
+            }
+          ]
+        },
+        "FUTURES_REST_BASE": {
+          "alias_group": [],
+          "aliases": [],
+          "default": null,
+          "from_code": true,
+          "from_compose": false,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 315,
+              "snippet": "rest_base=os.getenv(\"FUTURES_REST_BASE\", _default_rest_base(futures_testnet)).strip().rstrip(\"/\"),"
+            }
+          ]
+        },
+        "FUTURES_TESTNET": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "1",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 290,
+              "snippet": "futures_testnet = env_bool(\"FUTURES_TESTNET\", \"1\")"
+            }
+          ]
+        },
+        "FUTURES_WS_BASE": {
+          "alias_group": [],
+          "aliases": [],
+          "default": null,
+          "from_code": true,
+          "from_compose": false,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 316,
+              "snippet": "ws_base=os.getenv(\"FUTURES_WS_BASE\", _default_ws_base(futures_testnet)).strip().rstrip(\"/\"),"
+            }
+          ]
+        },
+        "MAX_ENTRY_DISTANCE_PCT": {
+          "alias_group": [
+            "max_entry_distance_pct"
+          ],
+          "aliases": [
+            "PUMP_ENTRY_MAX_DISTANCE_PCT"
+          ],
+          "default": "0.35",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 373,
+              "snippet": "max_entry_distance_pct=env_float_any([\"PUMP_ENTRY_MAX_DISTANCE_PCT\", \"MAX_ENTRY_DISTANCE_PCT\"], 0.35),"
+            }
+          ]
+        },
+        "MIN_ENTRY_NOTIONAL_USDT": {
+          "alias_group": [
+            "min_entry_notional"
+          ],
+          "aliases": [
+            "PUMP_MIN_ENTRY_NOTIONAL_USDT"
+          ],
+          "default": "100.0",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 329,
+              "snippet": "min_entry_notional_usdt=env_float_any([\"PUMP_MIN_ENTRY_NOTIONAL_USDT\", \"MIN_ENTRY_NOTIONAL_USDT\"], 100.0),"
+            }
+          ]
+        },
+        "PRODUCER_DEBUG_SAMPLE_RATE": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "0.0",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 383,
+              "snippet": "producer_debug_sample_rate=max(0.0, min(1.0, env_float(\"PRODUCER_DEBUG_SAMPLE_RATE\", 0.0))),"
+            }
+          ]
+        },
+        "PUMP_ARM_TTL_SEC": {
+          "alias_group": [
+            "arm_ttl"
+          ],
+          "aliases": [
+            "ARM_TTL_SEC"
+          ],
+          "default": "60",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 364,
+              "snippet": "arm_ttl_sec=env_int_any([\"PUMP_ARM_TTL_SEC\", \"ARM_TTL_SEC\"], 60),"
+            }
+          ]
+        },
+        "PUMP_CLEANUP_INTERVAL_SEC": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "60",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 377,
+              "snippet": "pump_cleanup_interval_sec=env_int(\"PUMP_CLEANUP_INTERVAL_SEC\", 60),"
+            }
+          ]
+        },
+        "PUMP_COOLDOWN_MINUTES": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "60",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 327,
+              "snippet": "cooldown_minutes=env_int(\"PUMP_COOLDOWN_MINUTES\", 60),"
+            }
+          ]
+        },
+        "PUMP_ENABLE_FUNDING_FILTER": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "1",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 340,
+              "snippet": "enable_funding_filter=env_bool(\"PUMP_ENABLE_FUNDING_FILTER\", \"1\"),"
+            }
+          ]
+        },
+        "PUMP_ENABLE_OI_FILTER": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "1",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 345,
+              "snippet": "enable_oi_filter=env_bool(\"PUMP_ENABLE_OI_FILTER\", \"1\"),"
+            }
+          ]
+        },
+        "PUMP_ENABLE_TP": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "1",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 332,
+              "snippet": "enable_tp=env_bool(\"PUMP_ENABLE_TP\", \"1\"),"
+            }
+          ]
+        },
+        "PUMP_ENABLE_TRAILING": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "1",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 333,
+              "snippet": "enable_trailing=env_bool(\"PUMP_ENABLE_TRAILING\", \"1\"),"
+            }
+          ]
+        },
+        "PUMP_ENTRY_BUFFER_PCT": {
+          "alias_group": [
+            "entry_buffer_pct"
+          ],
+          "aliases": [
+            "ENTRY_BUFFER_PCT"
+          ],
+          "default": "0.05",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 366,
+              "snippet": "entry_buffer_pct=env_float_any([\"PUMP_ENTRY_BUFFER_PCT\", \"ENTRY_BUFFER_PCT\"], 0.05),"
+            }
+          ]
+        },
+        "PUMP_ENTRY_MAX_DISTANCE_PCT": {
+          "alias_group": [
+            "max_entry_distance_pct"
+          ],
+          "aliases": [
+            "MAX_ENTRY_DISTANCE_PCT"
+          ],
+          "default": "0.35",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 373,
+              "snippet": "max_entry_distance_pct=env_float_any([\"PUMP_ENTRY_MAX_DISTANCE_PCT\", \"MAX_ENTRY_DISTANCE_PCT\"], 0.35),"
+            }
+          ]
+        },
+        "PUMP_EXCLUDE": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "",
+          "from_code": true,
+          "from_compose": false,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 321,
+              "snippet": "exclude_symbols={s.strip().upper() for s in os.getenv(\"PUMP_EXCLUDE\", \"\").split(\",\") if s.strip()},"
+            }
+          ]
+        },
+        "PUMP_FUNDING_ABS_MAX": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "0.01",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 342,
+              "snippet": "funding_abs_max=env_float(\"PUMP_FUNDING_ABS_MAX\", 0.01),"
+            }
+          ]
+        },
+        "PUMP_FUNDING_MAX_LONG": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "0.0025",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 343,
+              "snippet": "funding_max_long=env_float(\"PUMP_FUNDING_MAX_LONG\", 0.0025),"
+            }
+          ]
+        },
+        "PUMP_FUNDING_MIN_SHORT": {
+          "alias_group": [],
+          "aliases": [],
+          "default": null,
+          "from_code": true,
+          "from_compose": false,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 344,
+              "snippet": "funding_min_short=env_float(\"PUMP_FUNDING_MIN_SHORT\", -0.0025),"
+            }
+          ]
+        },
+        "PUMP_FUNDING_REFRESH_SEC": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "60",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 341,
+              "snippet": "funding_refresh_sec=env_int(\"PUMP_FUNDING_REFRESH_SEC\", 60),"
+            }
+          ]
+        },
+        "PUMP_HTTP_TIMEOUT": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "15.0",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 322,
+              "snippet": "http_timeout=env_float(\"PUMP_HTTP_TIMEOUT\", 15.0),"
+            }
+          ]
+        },
+        "PUMP_INTERVAL": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "1m",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 317,
+              "snippet": "interval=os.getenv(\"PUMP_INTERVAL\", \"1m\").strip(),"
+            }
+          ]
+        },
+        "PUMP_ISOLATED_MARGIN": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "1",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 331,
+              "snippet": "isolated_margin=env_bool(\"PUMP_ISOLATED_MARGIN\", \"1\"),"
+            }
+          ]
+        },
+        "PUMP_KLINES_LIMIT": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "200",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 318,
+              "snippet": "klines_limit=env_int(\"PUMP_KLINES_LIMIT\", 200),"
+            }
+          ]
+        },
+        "PUMP_LEVERAGE": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "5",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 330,
+              "snippet": "leverage=env_int(\"PUMP_LEVERAGE\", 5),"
+            }
+          ]
+        },
+        "PUMP_MAX_OPEN_POSITIONS": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "1",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 326,
+              "snippet": "max_open_positions=env_int(\"PUMP_MAX_OPEN_POSITIONS\", 1),"
+            }
+          ]
+        },
+        "PUMP_MAX_SPREAD_BPS": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "8.0",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 301,
+              "snippet": "legacy_spread_bps = env_float(\"PUMP_MAX_SPREAD_BPS\", 8.0)"
+            }
+          ]
+        },
+        "PUMP_MIN_ENTRY_NOTIONAL_USDT": {
+          "alias_group": [
+            "min_entry_notional"
+          ],
+          "aliases": [
+            "MIN_ENTRY_NOTIONAL_USDT"
+          ],
+          "default": "100.0",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 329,
+              "snippet": "min_entry_notional_usdt=env_float_any([\"PUMP_MIN_ENTRY_NOTIONAL_USDT\", \"MIN_ENTRY_NOTIONAL_USDT\"], 100.0),"
+            }
+          ]
+        },
+        "PUMP_MIN_OI_CHANGE_PCT": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "3.0",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 348,
+              "snippet": "oi_min_change_pct=env_float_any([\"PUMP_MIN_OI_CHANGE_PCT\", \"PUMP_OI_MIN_CHANGE_PCT\"], 3.0),"
+            }
+          ]
+        },
+        "PUMP_MIN_OI_NOTIONAL_USDT": {
+          "alias_group": [
+            "min_oi_notional"
+          ],
+          "aliases": [
+            "MIN_OI_USDT"
+          ],
+          "default": "0.0",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 351,
+              "snippet": "env_float_any([\"PUMP_MIN_OI_NOTIONAL_USDT\", \"PUMP_OI_MIN_NOTIONAL_USDT\"], 0.0),"
+            }
+          ]
+        },
+        "PUMP_MIN_QUOTE_VOL_24H": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "8000000.0",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 320,
+              "snippet": "min_quote_vol_24h=env_float(\"PUMP_MIN_QUOTE_VOL_24H\", 8_000_000.0),"
+            }
+          ]
+        },
+        "PUMP_OI_ALLOW_INSUFFICIENT": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "0",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 353,
+              "snippet": "oi_allow_insufficient=env_bool(\"PUMP_OI_ALLOW_INSUFFICIENT\", \"0\"),"
+            }
+          ]
+        },
+        "PUMP_OI_ENFORCE_STAGE": {
+          "alias_group": [
+            "oi_enforce_stage"
+          ],
+          "aliases": [
+            "OI_ENFORCE_STAGE"
+          ],
+          "default": "arm",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 298,
+              "snippet": "oi_enforce_stage = os.getenv(\"PUMP_OI_ENFORCE_STAGE\", \"arm\").strip().lower()"
+            }
+          ]
+        },
+        "PUMP_OI_MIN_CHANGE_PCT": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "3.0",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 348,
+              "snippet": "oi_min_change_pct=env_float_any([\"PUMP_MIN_OI_CHANGE_PCT\", \"PUMP_OI_MIN_CHANGE_PCT\"], 3.0),"
+            }
+          ]
+        },
+        "PUMP_OI_MIN_NOTIONAL_USDT": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "0.0",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 351,
+              "snippet": "env_float_any([\"PUMP_MIN_OI_NOTIONAL_USDT\", \"PUMP_OI_MIN_NOTIONAL_USDT\"], 0.0),"
+            }
+          ]
+        },
+        "PUMP_OI_REFRESH_SEC": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "60",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 346,
+              "snippet": "oi_refresh_sec=env_int(\"PUMP_OI_REFRESH_SEC\", 60),"
+            }
+          ]
+        },
+        "PUMP_OI_WINDOW_MINUTES": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "15",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 347,
+              "snippet": "oi_window_minutes=env_int(\"PUMP_OI_WINDOW_MINUTES\", 15),"
+            }
+          ]
+        },
+        "PUMP_RECENT_LOOKBACK": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "5",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 368,
+              "snippet": "pump_recent_lookback=env_int(\"PUMP_RECENT_LOOKBACK\", 5),"
+            }
+          ]
+        },
+        "PUMP_REQUIRE_OI_ON_ARM": {
+          "alias_group": [
+            "require_oi_on_arm"
+          ],
+          "aliases": [
+            "REQUIRE_OI_ON_ARM"
+          ],
+          "default": "1",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 355,
+              "snippet": "require_oi_on_arm=env_bool(\"PUMP_REQUIRE_OI_ON_ARM\", \"1\"),"
+            }
+          ]
+        },
+        "PUMP_SCORE_MIN_ARM": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "0.75",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 363,
+              "snippet": "score_min_arm=env_float_any([\"PUMP_SCORE_MIN_ARM\", \"SCORE_MIN_ARM\"], 0.75),"
+            }
+          ]
+        },
+        "PUMP_SKIP_RECENT_PCT": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "1.5",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 367,
+              "snippet": "pump_skip_recent_pct=env_float_any([\"PUMP_SKIP_RECENT_PUMP_PCT\", \"PUMP_SKIP_RECENT_PCT\"], 1.5),"
+            }
+          ]
+        },
+        "PUMP_SKIP_RECENT_PUMP_PCT": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "1.5",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 367,
+              "snippet": "pump_skip_recent_pct=env_float_any([\"PUMP_SKIP_RECENT_PUMP_PCT\", \"PUMP_SKIP_RECENT_PCT\"], 1.5),"
+            }
+          ]
+        },
+        "PUMP_SL_PCT": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "1.0",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 335,
+              "snippet": "sl_pct=env_float(\"PUMP_SL_PCT\", 1.0),"
+            }
+          ]
+        },
+        "PUMP_STATE_PATH": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "./pump_futures_state.json",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 375,
+              "snippet": "state_path=os.getenv(\"PUMP_STATE_PATH\", \"./pump_futures_state.json\").strip(),"
+            }
+          ]
+        },
+        "PUMP_THR_BB_PCT_B_MIN": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "0.6",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 361,
+              "snippet": "thr_bb_pct_b_min=env_float(\"PUMP_THR_BB_PCT_B_MIN\", 0.60),"
+            }
+          ]
+        },
+        "PUMP_THR_PRICE_POS_MIN": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "0.55",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 360,
+              "snippet": "thr_price_pos_min=env_float(\"PUMP_THR_PRICE_POS_MIN\", 0.55),"
+            }
+          ]
+        },
+        "PUMP_THR_RET1_MAX_PCT": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "1.2",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 362,
+              "snippet": "thr_ret1_max_pct=env_float(\"PUMP_THR_RET1_MAX_PCT\", 1.2),"
+            }
+          ]
+        },
+        "PUMP_THR_RSI_MAX": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "78.0",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 359,
+              "snippet": "thr_rsi_max=env_float(\"PUMP_THR_RSI_MAX\", 78.0),"
+            }
+          ]
+        },
+        "PUMP_THR_RSI_MIN": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "52.0",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 358,
+              "snippet": "thr_rsi_min=env_float(\"PUMP_THR_RSI_MIN\", 52.0),"
+            }
+          ]
+        },
+        "PUMP_THR_VOL_RATIO_ENTRY": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "2.5",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 357,
+              "snippet": "thr_vol_ratio_entry=env_float(\"PUMP_THR_VOL_RATIO_ENTRY\", 2.5),"
+            }
+          ]
+        },
+        "PUMP_THR_VOL_RATIO_WATCH": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "1.8",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 356,
+              "snippet": "thr_vol_ratio_watch=env_float(\"PUMP_THR_VOL_RATIO_WATCH\", 1.8),"
+            }
+          ]
+        },
+        "PUMP_TP_PCT": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "2.0",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 334,
+              "snippet": "tp_pct=env_float(\"PUMP_TP_PCT\", 2.0),"
+            }
+          ]
+        },
+        "PUMP_TRAIL_ACTIVATE_PCT": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "0.8",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 337,
+              "snippet": "trail_activate_pct=env_float(\"PUMP_TRAIL_ACTIVATE_PCT\", 0.8),"
+            }
+          ]
+        },
+        "PUMP_TRAIL_CALLBACK_RATE": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "0.8",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 338,
+              "snippet": "trail_callback_rate=env_float(\"PUMP_TRAIL_CALLBACK_RATE\", 0.8),"
+            }
+          ]
+        },
+        "PUMP_UNIVERSE_TOP_N": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "60",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 319,
+              "snippet": "universe_top_n=env_int(\"PUMP_UNIVERSE_TOP_N\", 60),"
+            }
+          ]
+        },
+        "PUMP_USDT_NOTIONAL_PER_TRADE": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "120.0",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 328,
+              "snippet": "usdt_notional_per_trade=env_float(\"PUMP_USDT_NOTIONAL_PER_TRADE\", 120.0),"
+            }
+          ]
+        },
+        "PUMP_WATCH_APPLY_VETO": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "0",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 370,
+              "snippet": "watch_apply_veto=env_bool(\"PUMP_WATCH_APPLY_VETO\", \"0\"),"
+            }
+          ]
+        },
+        "PUMP_WORKING_TYPE": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "MARK_PRICE",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 336,
+              "snippet": "working_type=os.getenv(\"PUMP_WORKING_TYPE\", \"MARK_PRICE\").strip().upper(),"
+            }
+          ]
+        },
+        "PUMP_WS_MAX_STREAMS_PER_CONN": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "40",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 325,
+              "snippet": "ws_max_streams_per_conn=env_int(\"PUMP_WS_MAX_STREAMS_PER_CONN\", 40),"
+            }
+          ]
+        },
+        "PUMP_WS_RECONNECT_MAX": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "30.0",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 324,
+              "snippet": "ws_reconnect_max=env_float(\"PUMP_WS_RECONNECT_MAX\", 30.0),"
+            }
+          ]
+        },
+        "PUMP_WS_RECONNECT_MIN": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "1.0",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 323,
+              "snippet": "ws_reconnect_min=env_float(\"PUMP_WS_RECONNECT_MIN\", 1.0),"
+            }
+          ]
+        },
+        "REDIS_QUEUE_KEY": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "pump_hunter:signals",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 311,
+              "snippet": "redis_queue_key=os.getenv(\"REDIS_QUEUE_KEY\", \"pump_hunter:signals\").strip(),"
+            }
+          ]
+        },
+        "REDIS_URL": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "redis://redis:6379/0",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 310,
+              "snippet": "redis_url=os.getenv(\"REDIS_URL\", \"redis://redis:6379/0\").strip(),"
+            }
+          ]
+        },
+        "REDIS_WATCH_QUEUE_KEY": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "pump_hunter:watch",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 312,
+              "snippet": "redis_watch_queue_key=os.getenv(\"REDIS_WATCH_QUEUE_KEY\", \"pump_hunter:watch\").strip(),"
+            }
+          ]
+        },
+        "SCORE_MIN_ARM": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "0.75",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 363,
+              "snippet": "score_min_arm=env_float_any([\"PUMP_SCORE_MIN_ARM\", \"SCORE_MIN_ARM\"], 0.75),"
+            }
+          ]
+        },
+        "SHORT_EXTRA_SCORE": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "0.1",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 374,
+              "snippet": "short_extra_score=env_float(\"SHORT_EXTRA_SCORE\", 0.10),"
+            }
+          ]
+        },
+        "SIGNAL_MODE": {
+          "alias_group": [
+            "signal_mode"
+          ],
+          "aliases": [],
+          "default": "arm",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 295,
+              "snippet": "signal_mode = os.getenv(\"SIGNAL_MODE\", \"arm\").strip().lower()"
+            }
+          ]
+        },
+        "WATCH_SCORE_MIN": {
+          "alias_group": [
+            "watch_score_threshold"
+          ],
+          "aliases": [
+            "AI_WATCH_SCORE_MIN",
+            "GK_WATCH_SCORE_THRESHOLD"
+          ],
+          "default": "0.7",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 380,
+              "snippet": "ai_watch_score_min=env_float_any([\"WATCH_SCORE_MIN\", \"AI_WATCH_SCORE_MIN\"], 0.70),"
+            }
+          ]
+        },
+        "WATCH_SPREAD_MAX_BPS": {
+          "alias_group": [],
+          "aliases": [],
+          "default": "30.0",
+          "from_code": true,
+          "from_compose": true,
+          "required": false,
+          "secret": false,
+          "used_in": [
+            {
+              "file": "config.py",
+              "line": 302,
+              "snippet": "watch_spread_bps = env_float(\"WATCH_SPREAD_MAX_BPS\", 30.0)"
+            }
+          ]
+        }
+      }
+    },
+    "redis": {
+      "conflicts": [],
+      "description": "In-memory queue backend used for watch/signal flow and service coordination.",
+      "dockerfile": null,
+      "scan_mode": "unknown",
+      "scan_root": null,
+      "seed_files": [],
+      "vars": {}
+    }
+  },
+  "summary": {
+    "conflicts": 0,
+    "missing": 0,
+    "optional": 175,
+    "required": 4,
+    "secrets": 4,
+    "services": 4,
+    "unused": 0
+  }
+}

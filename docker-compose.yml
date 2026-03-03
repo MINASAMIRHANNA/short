@@ -1,0 +1,148 @@
+services:
+  dozzle:
+    image: amir20/dozzle:latest
+    container_name: pump_dozzle
+    profiles: ["observability"]
+    ports:
+      - "${DOZZLE_PORT_HOST:-9999}:8080"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    environment:
+      DOZZLE_LEVEL: info
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    container_name: pump_hunter_redis
+    env_file:
+      - env/services/redis.env
+    command:
+      - sh
+      - -ec
+      - >
+        test -n "$$REDIS_PASSWORD";
+        exec redis-server /usr/local/etc/redis/redis.conf --requirepass "$$REDIS_PASSWORD"
+    volumes:
+      - ./redis/redis.conf:/usr/local/etc/redis/redis.conf:ro
+      - redis_data:/data
+    restart: unless-stopped
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "redis-cli -a \"$$REDIS_PASSWORD\" PING | grep -q PONG",
+        ]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "5"
+
+  pump_hunter_producer:
+    build: .
+    container_name: pump_hunter_producer
+    command: ["python", "pump_hunter_futures_ws.py"]
+    env_file:
+      - env/services/pump_hunter_producer.env
+      - env/services/redis_clients.env
+      - env/services/redis.env
+    environment:
+      SIGNAL_MODE: ${SIGNAL_MODE:-watch}
+    depends_on:
+      redis:
+        condition: service_healthy
+    volumes:
+      - ./state:/app/state
+      - ./models:/app/models
+    restart: unless-stopped
+
+  ai_gatekeeper:
+    build: .
+    container_name: ai_gatekeeper
+    command: ["python", "ai_gatekeeper.py"]
+    env_file:
+      - env/services/ai_gatekeeper.env
+      - env/services/redis_clients.env
+      - env/services/redis.env
+    depends_on:
+      redis:
+        condition: service_healthy
+    volumes:
+      - ./state:/app/state
+      - ./models:/app/models
+    restart: unless-stopped
+
+  nautilus_oms:
+    build:
+      context: .
+      dockerfile: Dockerfile.oms
+    container_name: nautilus_oms
+    command: ["python", "-m", "oms.main"]
+    env_file:
+      - env/services/nautilus_oms.env
+      - env/services/redis_clients.env
+      - env/services/redis.env
+    environment:
+      OMS_MODE: nautilus_oms
+      STATE_DIR_CHOWN: "1"
+    depends_on:
+      redis:
+        condition: service_healthy
+    volumes:
+      - ./state:/app/state:rw
+      - ./models:/app/models:rw
+      - ./cache:/app/cache:rw
+    ports:
+      - "${OMS_HEALTH_PORT_HOST:-8080}:8080"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8080/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  # Backward-compatible legacy executor worker profile.
+  # Run with: docker compose --profile legacy-executor up --build nautilus_executor
+  nautilus_executor:
+    profiles: ["legacy-executor"]
+    build: .
+    container_name: nautilus_executor
+    command: ["python", "nautilus_executor_worker.py"]
+    env_file:
+      - env/services/nautilus_oms.env
+      - env/services/redis.env
+    depends_on:
+      redis:
+        condition: service_healthy
+    volumes:
+      - ./state:/app/state
+      - ./models:/app/models
+      - ./cache:/app/cache
+    restart: unless-stopped
+
+  # Backward-compatible single service profile.
+  # Run with: docker compose --profile legacy-single up --build pump_hunter_futures
+  pump_hunter_futures:
+    profiles: ["legacy-single"]
+    build: .
+    container_name: pump_hunter_futures
+    command: ["python", "pump_hunter_futures_ws.py"]
+    env_file:
+      - env/services/pump_hunter_producer.env
+      - env/services/redis.env
+    environment:
+      EXECUTION_BACKEND: legacy_rest
+      SIGNAL_MODE: legacy_execute
+      AI_GATEKEEPER_ENABLED: "0"
+      OMS_MODE: legacy_rest
+    volumes:
+      - ./state:/app/state
+      - ./models:/app/models
+      - ./cache:/app/cache
+    restart: unless-stopped
+
+volumes:
+  redis_data:

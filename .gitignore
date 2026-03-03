@@ -1,0 +1,19 @@
+# OS
+.DS_Store
+
+# Python cache/build
+__pycache__/
+*.py[cod]
+
+# Local env/secrets
+.env
+.env.*
+!.env*.example
+env/services/*.env
+!env/services/*.env.example
+
+# Runtime/state/model artifacts
+cache/
+state/
+models/
+models_root_owned_20260301_013342/
