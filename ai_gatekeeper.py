@@ -371,6 +371,7 @@ class AIGatekeeperService:
             f"GK_WATCH_SCORE_THRESHOLD={self.cfg.gk_watch_score_threshold:.3f} "
             f"GK_PROB_THRESHOLD={self.cfg.gk_prob_threshold:.3f} "
             f"GK_BOOTSTRAP_PROB_THRESHOLD={self.cfg.gk_bootstrap_prob_threshold:.3f} "
+            f"GK_TRAIN_DIRECTION={self.cfg.gk_train_direction} "
             f"GK_DEBUG_FORCE_ARM_ABOVE_PROB={self.cfg.gk_debug_force_arm_above_prob} "
             f"GK_ENFORCE_MIN_POS={self.cfg.gk_enforce_min_pos} "
             f"GK_ENFORCE_MIN_SAMPLES={self.cfg.gk_enforce_min_samples} "
@@ -538,6 +539,7 @@ class AIGatekeeperService:
             "oi_change_pct",
             "vol_usdt",
             "quote_volume_24h",
+            "price_change_pct_24h",
             "vol_ratio_watch",
             "vol_ratio_entry",
             "ret_1m_pct",
@@ -1072,10 +1074,26 @@ class AIGatekeeperService:
     ) -> bool:
         horizon_for_store = int(self.cfg.label_horizon_min or self.cfg.ai_pump_horizon_min)
         rows = self.store.training_rows(horizon_min=horizon_for_store)
+        raw_samples = len(rows)
+        raw_positives = sum(int(r.get("label", 0)) for r in rows)
+        raw_negatives = max(0, raw_samples - raw_positives)
+
+        train_direction = str(self.cfg.gk_train_direction).lower()
+        if train_direction == "long":
+            rows = [r for r in rows if str(r.get("direction", "")).upper() == "LONG"]
+        elif train_direction == "short":
+            rows = [r for r in rows if str(r.get("direction", "")).upper() == "SHORT"]
+
         samples = len(rows)
         positives = sum(int(r.get("label", 0)) for r in rows)
         negatives = max(0, samples - positives)
         classes = {int(r.get("label", 0)) for r in rows}
+        print(
+            f"[ai_gatekeeper] train_direction mode={train_direction} "
+            f"rows_before={raw_samples} pos_before={raw_positives} neg_before={raw_negatives} "
+            f"rows_after={samples} pos_after={positives} neg_after={negatives}",
+            flush=True,
+        )
         db_stats = get_db_stats(self.cfg.ai_data_path)
         labeled_total = int(db_stats.get("labeled_total", 0) or 0)
         min_pos_required = int(min_pos_override) if min_pos_override is not None else self._min_pos_required(labeled_total)
@@ -1115,9 +1133,13 @@ class AIGatekeeperService:
             max_neg_to_pos_ratio=self.cfg.train_max_neg_to_pos_ratio,
             extra_metrics={
                 "horizon_min": horizon_for_store,
+                "gk_train_direction": train_direction,
                 "raw_label_samples": samples,
                 "raw_pos_count": positives,
                 "raw_neg_count": negatives,
+                "raw_label_samples_before_direction_filter": raw_samples,
+                "raw_pos_count_before_direction_filter": raw_positives,
+                "raw_neg_count_before_direction_filter": raw_negatives,
                 "min_samples_for_train": min_samples_required,
                 "bootstrap_min_samples_for_train": bootstrap_min_samples_required,
                 "min_pos_for_train": min_pos_required,

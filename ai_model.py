@@ -34,6 +34,7 @@ FEATURE_KEYS_DEFAULT = [
     "price_pos",
     "funding_rate",
     "oi_change_pct",
+    "price_change_pct_24h",
     "atr_proxy_pct",
     "btc_ret_1m_pct",
 ]

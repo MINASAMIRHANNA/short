@@ -97,6 +97,8 @@ class ProducerConfig:
     dry_run: bool
     execution_backend: str
     signal_mode: str
+    setup_mode: str
+    short_only: bool
 
     redis_url: str
     redis_queue_key: str
@@ -162,9 +164,22 @@ class ProducerConfig:
     score_min_arm: float
     arm_ttl_sec: int
     arm_high_lookback: int
+    arm_low_lookback: int
     entry_buffer_pct: float
     pump_skip_recent_pct: float
     pump_recent_lookback: int
+    exh_pump_lookback: int
+    exh_pump_min_pct: float
+    exh_pump_max_pct: float
+    exh_min_24h_change_pct: float
+    exh_rsi_min: float
+    exh_price_pos_min: float
+    exh_bb_pct_b_min: float
+    exh_ret_1m_max_pct: float
+    exh_ret_5m_min_pct: float
+    exh_upper_wick_ratio_min: float
+    exh_close_pos_max: float
+    exh_require_rsi_slope_neg: bool
     pump_max_spread_bps: float
     watch_apply_veto: bool
     watch_spread_max_bps: float
@@ -246,6 +261,7 @@ class AIGatekeeperConfig:
     gk_watch_score_threshold: float
     gk_prob_threshold: float
     gk_bootstrap_prob_threshold: float
+    gk_train_direction: str
     gk_enforce_min_pos: int
     gk_enforce_min_samples: int
     gk_fallback_allow_if_model_not_ready: bool
@@ -295,18 +311,26 @@ def load_producer_config() -> ProducerConfig:
     signal_mode = os.getenv("SIGNAL_MODE", "arm").strip().lower()
     if signal_mode not in {"watch", "arm", "direct", "legacy_execute"}:
         signal_mode = "arm"
+    setup_mode = os.getenv("SETUP_MODE", "pre_pump").strip().lower()
+    if setup_mode not in {"pre_pump", "pre_dump", "pump_exhaustion_short"}:
+        setup_mode = "pre_pump"
+    short_only = env_bool("SHORT_ONLY", "0")
     oi_enforce_stage = os.getenv("PUMP_OI_ENFORCE_STAGE", "arm").strip().lower()
     if oi_enforce_stage not in {"watch", "arm", "off"}:
         oi_enforce_stage = "arm"
     legacy_spread_bps = env_float("PUMP_MAX_SPREAD_BPS", 8.0)
     watch_spread_bps = env_float("WATCH_SPREAD_MAX_BPS", 30.0)
     arm_spread_bps = env_float("ARM_SPREAD_MAX_BPS", legacy_spread_bps)
+    arm_high_lookback = env_int("ARM_HIGH_LOOKBACK", 3)
+    arm_low_lookback = env_int("ARM_LOW_LOOKBACK", arm_high_lookback)
 
     return ProducerConfig(
         futures_testnet=futures_testnet,
         dry_run=env_bool("DRY_RUN", "1"),
         execution_backend=execution_backend,
         signal_mode=signal_mode,
+        setup_mode=setup_mode,
+        short_only=short_only,
         redis_url=os.getenv("REDIS_URL", "redis://redis:6379/0").strip(),
         redis_queue_key=os.getenv("REDIS_QUEUE_KEY", "pump_hunter:signals").strip(),
         redis_watch_queue_key=os.getenv("REDIS_WATCH_QUEUE_KEY", "pump_hunter:watch").strip(),
@@ -362,10 +386,23 @@ def load_producer_config() -> ProducerConfig:
         thr_ret1_max_pct=env_float("PUMP_THR_RET1_MAX_PCT", 1.2),
         score_min_arm=env_float_any(["PUMP_SCORE_MIN_ARM", "SCORE_MIN_ARM"], 0.75),
         arm_ttl_sec=env_int_any(["PUMP_ARM_TTL_SEC", "ARM_TTL_SEC"], 60),
-        arm_high_lookback=env_int("ARM_HIGH_LOOKBACK", 3),
+        arm_high_lookback=arm_high_lookback,
+        arm_low_lookback=arm_low_lookback,
         entry_buffer_pct=env_float_any(["PUMP_ENTRY_BUFFER_PCT", "ENTRY_BUFFER_PCT"], 0.05),
         pump_skip_recent_pct=env_float_any(["PUMP_SKIP_RECENT_PUMP_PCT", "PUMP_SKIP_RECENT_PCT"], 1.5),
         pump_recent_lookback=env_int("PUMP_RECENT_LOOKBACK", 5),
+        exh_pump_lookback=env_int("EXH_PUMP_LOOKBACK", 20),
+        exh_pump_min_pct=env_float("EXH_PUMP_MIN_PCT", 2.5),
+        exh_pump_max_pct=env_float("EXH_PUMP_MAX_PCT", 15.0),
+        exh_min_24h_change_pct=env_float("EXH_MIN_24H_CHANGE_PCT", 6.0),
+        exh_rsi_min=env_float("EXH_RSI_MIN", 70.0),
+        exh_price_pos_min=env_float("EXH_PRICE_POS_MIN", 0.85),
+        exh_bb_pct_b_min=env_float("EXH_BB_PCT_B_MIN", 0.88),
+        exh_ret_1m_max_pct=env_float("EXH_RET_1M_MAX_PCT", -0.15),
+        exh_ret_5m_min_pct=env_float("EXH_RET_5M_MIN_PCT", 1.8),
+        exh_upper_wick_ratio_min=env_float("EXH_UPPER_WICK_RATIO_MIN", 0.42),
+        exh_close_pos_max=env_float("EXH_CLOSE_POS_MAX", 0.65),
+        exh_require_rsi_slope_neg=env_bool("EXH_REQUIRE_RSI_SLOPE_NEG", "1"),
         pump_max_spread_bps=arm_spread_bps,
         watch_apply_veto=env_bool("PUMP_WATCH_APPLY_VETO", "0"),
         watch_spread_max_bps=watch_spread_bps,
@@ -446,6 +483,9 @@ def load_ai_gatekeeper_config() -> AIGatekeeperConfig:
         0.0,
         min(1.0, env_float("GK_BOOTSTRAP_PROB_THRESHOLD", 0.90)),
     )
+    gk_train_direction = os.getenv("GK_TRAIN_DIRECTION", "both").strip().lower()
+    if gk_train_direction not in {"both", "long", "short"}:
+        gk_train_direction = "both"
     gk_force_prob_raw = os.getenv("GK_FORCE_PROB")
     gk_force_prob = None
     if gk_force_prob_raw is not None and str(gk_force_prob_raw).strip():
@@ -501,6 +541,7 @@ def load_ai_gatekeeper_config() -> AIGatekeeperConfig:
         gk_watch_score_threshold=gk_watch_score_threshold,
         gk_prob_threshold=gk_prob_threshold,
         gk_bootstrap_prob_threshold=gk_bootstrap_prob_threshold,
+        gk_train_direction=gk_train_direction,
         gk_enforce_min_pos=max(1, env_int("GK_ENFORCE_MIN_POS", 30)),
         gk_enforce_min_samples=max(1, env_int("GK_ENFORCE_MIN_SAMPLES", min_samples_for_train)),
         gk_fallback_allow_if_model_not_ready=env_bool("GK_FALLBACK_ALLOW_IF_MODEL_NOT_READY", "1"),

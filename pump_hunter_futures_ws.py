@@ -43,7 +43,7 @@ from config import ProducerConfig
 from config import load_producer_config
 from quality import calc_entry_distance_pct
 from quality import calc_recent_pump_pct
-from quality import calc_trigger_price
+from quality import calc_trigger_price_directional
 from quality import collect_veto_reasons
 from quality import score_signal
 from quality import spread_bps_from_book
@@ -323,8 +323,9 @@ def price_position_last(close: list[float], high: list[float], low: list[float],
 def compute_features(ring: Ring) -> Optional[dict[str, float]]:
     if len(ring) < 60:
         return None
-    _, high, low, close, vol = ring.as_lists()
+    open_, high, low, close, vol = ring.as_lists()
     rsi14 = rsi_last(close, 14)
+    rsi_prev = rsi_last(close[:-1], 14)
     ema9 = ema_last(close, 9)
     ema21 = ema_last(close, 21)
     macd_hist = macd_hist_last(close)
@@ -332,18 +333,34 @@ def compute_features(ring: Ring) -> Optional[dict[str, float]]:
     vr = volume_ratio_last(vol, 20)
     pos = price_position_last(close, high, low, 50)
     ret1 = (close[-1] / close[-2] - 1.0) * 100.0
+    ret3 = (close[-1] / close[-4] - 1.0) * 100.0
+    ret5 = (close[-1] / close[-6] - 1.0) * 100.0
+    rsi_slope = 0.0 if rsi_prev is None else float(rsi14 - rsi_prev)
+    candle_high = high[-1]
+    candle_low = low[-1]
+    candle_open = open_[-1]
+    candle_close = close[-1]
+    candle_range = max(candle_high - candle_low, 1e-12)
+    upper_wick = max(0.0, candle_high - max(candle_open, candle_close))
+    upper_wick_ratio = upper_wick / candle_range
+    close_pos = (candle_close - candle_low) / candle_range
     if None in (rsi14, ema9, ema21, macd_hist, bb_pct_b, vr, pos):
         return None
     return {
         "close": float(close[-1]),
         "ret_1_pct": float(ret1),
+        "ret_3_pct": float(ret3),
+        "ret_5_pct": float(ret5),
         "rsi_14": float(rsi14),
+        "rsi_slope": float(rsi_slope),
         "ema_9": float(ema9),
         "ema_21": float(ema21),
         "macd_histogram": float(macd_hist),
         "bb_pct_b": float(bb_pct_b),
         "volume_ratio": float(vr),
         "price_position": float(pos),
+        "upper_wick_ratio": float(upper_wick_ratio),
+        "close_pos": float(close_pos),
     }
 
 
@@ -393,6 +410,42 @@ def is_pre_dump_setup(feats: dict[str, float], cfg: ProducerConfig) -> bool:
     return ok
 
 
+def evaluate_pump_exhaustion_short_setup(
+    feats: dict[str, float],
+    pump_exh_pct: float,
+    change24h_pct: float,
+    cfg: ProducerConfig,
+) -> tuple[bool, str]:
+    if change24h_pct < cfg.exh_min_24h_change_pct:
+        return False, "exh_24h_change_low"
+    if pump_exh_pct < cfg.exh_pump_min_pct:
+        return False, "exh_pump_pct_low"
+    if pump_exh_pct > cfg.exh_pump_max_pct:
+        return False, "exh_pump_pct_high"
+    if feats["rsi_14"] < cfg.exh_rsi_min:
+        return False, "exh_rsi_low"
+    if feats["bb_pct_b"] < cfg.exh_bb_pct_b_min:
+        return False, "exh_bb_pct_b_low"
+    if feats["price_position"] < cfg.exh_price_pos_min:
+        return False, "exh_price_pos_low"
+    if feats.get("ret_5_pct", 0.0) < cfg.exh_ret_5m_min_pct:
+        return False, "exh_ret5_low"
+    reversal_ok = (
+        feats.get("ret_1_pct", 0.0) <= cfg.exh_ret_1m_max_pct
+        or (
+            feats.get("upper_wick_ratio", 0.0) >= cfg.exh_upper_wick_ratio_min
+            and feats.get("close_pos", 1.0) <= cfg.exh_close_pos_max
+        )
+    )
+    if not reversal_ok:
+        return False, "exh_reversal_not_confirmed"
+    if cfg.exh_require_rsi_slope_neg and feats.get("rsi_slope", 0.0) > 0.0:
+        return False, "exh_rsi_slope_positive"
+    if feats["volume_ratio"] < cfg.thr_vol_ratio_watch:
+        return False, "vol_ratio_watch"
+    return True, "ok"
+
+
 def is_entry_trigger(feats: dict[str, float], direction: str, cfg: ProducerConfig) -> bool:
     if direction == "LONG":
         return is_pre_pump_setup(feats, cfg) and feats["volume_ratio"] >= cfg.thr_vol_ratio_entry
@@ -409,6 +462,7 @@ class SymbolCtx:
     ring: Ring
     oi_ring: OIRing
     quote_volume_24h: float
+    price_change_pct_24h: float = 0.0
     last_oi_fetch_s: int = 0
 
 
@@ -440,7 +494,15 @@ async def build_universe(rest: BinanceFuturesREST, cfg: ProducerConfig) -> list[
             last = float(t.get("lastPrice", 0) or 0)
             if last <= 0:
                 continue
-            out_pre.append({"symbol": sym, "quoteVolume": qv, "lastPrice": last})
+            price_change_pct = float(t.get("priceChangePercent", 0) or 0)
+            out_pre.append(
+                {
+                    "symbol": sym,
+                    "quoteVolume": qv,
+                    "lastPrice": last,
+                    "priceChangePercent": price_change_pct,
+                }
+            )
         except Exception:
             continue
 
@@ -484,7 +546,21 @@ async def build_universe(rest: BinanceFuturesREST, cfg: ProducerConfig) -> list[
     else:
         out = out_pre
 
-    out.sort(key=lambda x: x["quoteVolume"], reverse=True)
+    if cfg.setup_mode == "pump_exhaustion_short":
+        out.sort(
+            key=lambda x: (float(x.get("priceChangePercent", 0.0)), float(x.get("quoteVolume", 0.0))),
+            reverse=True,
+        )
+        print(
+            "[universe] sort_mode=gainers_then_quote_volume setup_mode=pump_exhaustion_short",
+            flush=True,
+        )
+    else:
+        out.sort(key=lambda x: x["quoteVolume"], reverse=True)
+        print(
+            f"[universe] sort_mode=quote_volume setup_mode={cfg.setup_mode}",
+            flush=True,
+        )
     return out[: cfg.universe_top_n]
 
 
@@ -1064,8 +1140,16 @@ async def handle_signal(
                 return
 
         _, high, low, close, _ = ctx.ring.as_lists()
-        trigger_price = calc_trigger_price(high, cfg.arm_high_lookback, cfg.entry_buffer_pct)
-        recent_pump_pct = calc_recent_pump_pct(high, low, cfg.pump_recent_lookback)
+        trigger_price = calc_trigger_price_directional(
+            high,
+            low,
+            cfg.arm_high_lookback,
+            cfg.arm_low_lookback,
+            cfg.entry_buffer_pct,
+            direction,
+        )
+        pump_lookback = cfg.exh_pump_lookback if cfg.setup_mode == "pump_exhaustion_short" else cfg.pump_recent_lookback
+        recent_pump_pct = calc_recent_pump_pct(high, low, pump_lookback)
         spread_bps = await fetch_spread_bps(rest, sym)
         entry_distance_pct = calc_entry_distance_pct(entry_price, trigger_price)
         qty_hint = calc_quantity(entry_price, cfg.usdt_notional_per_trade, ctx.filters)
@@ -1077,11 +1161,17 @@ async def handle_signal(
             funding_rate=funding.rate,
             spread_bps=spread_bps,
             recent_pump_pct=recent_pump_pct,
+            setup_mode=cfg.setup_mode,
+            pump_exhaustion_min_pct=cfg.exh_pump_min_pct,
+            pump_exhaustion_max_pct=cfg.exh_pump_max_pct,
         )
 
         watch_veto_reasons = collect_veto_reasons(
             recent_pump_pct=recent_pump_pct,
             pump_skip_recent_pct=cfg.pump_skip_recent_pct,
+            setup_mode=cfg.setup_mode,
+            pump_exhaustion_min_pct=cfg.exh_pump_min_pct,
+            pump_exhaustion_max_pct=cfg.exh_pump_max_pct,
             spread_bps=spread_bps,
             max_spread_bps=cfg.watch_spread_max_bps,
             quote_volume_24h=ctx.quote_volume_24h,
@@ -1096,6 +1186,9 @@ async def handle_signal(
         arm_veto_reasons = collect_veto_reasons(
             recent_pump_pct=recent_pump_pct,
             pump_skip_recent_pct=cfg.pump_skip_recent_pct,
+            setup_mode=cfg.setup_mode,
+            pump_exhaustion_min_pct=cfg.exh_pump_min_pct,
+            pump_exhaustion_max_pct=cfg.exh_pump_max_pct,
             spread_bps=spread_bps,
             max_spread_bps=cfg.arm_spread_max_bps,
             quote_volume_24h=ctx.quote_volume_24h,
@@ -1128,6 +1221,7 @@ async def handle_signal(
             "watch_spread_max_bps": cfg.watch_spread_max_bps,
             "arm_spread_max_bps": cfg.arm_spread_max_bps,
             "quote_volume_24h": ctx.quote_volume_24h,
+            "price_change_pct_24h": ctx.price_change_pct_24h,
             "recent_pump_pct": recent_pump_pct,
             "entry_distance_pct": entry_distance_pct,
             "watch_veto_reasons": list(watch_veto_reasons),
@@ -1143,12 +1237,13 @@ async def handle_signal(
             "vol_ratio_watch": float(feats.get("volume_ratio", 0.0)),
             "vol_ratio_entry": float(feats.get("volume_ratio", 0.0)),
             "ret_1m_pct": float(feats.get("ret_1_pct", 0.0)),
-            "ret_3m_pct": ret_pct(close, 3),
-            "ret_5m_pct": ret_pct(close, 5),
+            "ret_3m_pct": float(feats.get("ret_3_pct", ret_pct(close, 3))),
+            "ret_5m_pct": float(feats.get("ret_5_pct", ret_pct(close, 5))),
             "rsi": float(feats.get("rsi_14", 50.0)),
-            "rsi_slope": float(feats.get("rsi_14", 50.0)) - float(rsi_prev or feats.get("rsi_14", 50.0)),
+            "rsi_slope": float(feats.get("rsi_slope", float(feats.get("rsi_14", 50.0)) - float(rsi_prev or feats.get("rsi_14", 50.0)))),
             "bb_pct_b": float(feats.get("bb_pct_b", 0.5)),
             "price_pos": float(feats.get("price_position", 0.5)),
+            "price_change_pct_24h": float(ctx.price_change_pct_24h),
             "funding_rate": 0.0 if funding.rate is None else float(funding.rate),
             "oi_change_pct": 0.0 if oi.oi_change_pct is None else float(oi.oi_change_pct),
             "oi_notional_usdt": 0.0 if oi.oi_notional_usdt is None else float(oi.oi_notional_usdt),
@@ -1545,24 +1640,42 @@ async def ws_consume_market_chunk(
 
                         arm_detection_mode = cfg.signal_mode in {"watch", "arm", "direct"} or cfg.execution_backend == "nautilus"
                         if arm_detection_mode:
-                            long_ready, long_reason = evaluate_pre_pump_setup(feats, cfg)
-                            short_ready, short_reason = evaluate_pre_dump_setup(feats, cfg)
+                            if cfg.setup_mode == "pump_exhaustion_short":
+                                _, high_arr, low_arr, _, _ = ctx.ring.as_lists()
+                                pump_exh_pct = calc_recent_pump_pct(high_arr, low_arr, cfg.exh_pump_lookback)
+                                long_ready = False
+                                long_reason = "setup_mode_short_only"
+                                short_ready, short_reason = evaluate_pump_exhaustion_short_setup(
+                                    feats,
+                                    pump_exh_pct,
+                                    ctx.price_change_pct_24h,
+                                    cfg,
+                                )
+                            else:
+                                long_ready, long_reason = evaluate_pre_pump_setup(feats, cfg)
+                                short_ready, short_reason = evaluate_pre_dump_setup(feats, cfg)
                         else:
                             long_ready = is_entry_trigger(feats, "LONG", cfg)
                             short_ready = is_entry_trigger(feats, "SHORT", cfg)
                             long_reason = "entry_not_ready"
                             short_reason = "entry_not_ready"
 
-                        direction = "LONG"
-                        if cfg.enable_shorts and short_ready:
-                            direction = "SHORT"
-                        elif long_ready:
-                            direction = "LONG"
-                        else:
-                            cycle_stats.mark_blocked(f"watch_gate_long:{long_reason}")
-                            if cfg.enable_shorts:
+                        if cfg.short_only or cfg.setup_mode == "pump_exhaustion_short":
+                            if not short_ready:
                                 cycle_stats.mark_blocked(f"watch_gate_short:{short_reason}")
-                            continue
+                                continue
+                            direction = "SHORT"
+                        else:
+                            direction = "LONG"
+                            if cfg.enable_shorts and short_ready:
+                                direction = "SHORT"
+                            elif long_ready:
+                                direction = "LONG"
+                            else:
+                                cycle_stats.mark_blocked(f"watch_gate_long:{long_reason}")
+                                if cfg.enable_shorts:
+                                    cycle_stats.mark_blocked(f"watch_gate_short:{short_reason}")
+                                continue
 
                         cycle_stats.mark_candidate_built()
 
@@ -1651,6 +1764,7 @@ async def main() -> None:
 
     print(
         f"[producer] start backend={cfg.execution_backend} signal_mode={cfg.signal_mode} "
+        f"setup_mode={cfg.setup_mode} short_only={cfg.short_only} "
         f"watch_pipeline={watch_pipeline} direct_mode={direct_mode} "
         f"legacy_execute={legacy_execute} ai_enabled={ai_enabled} "
         f"ai_enforce={cfg.ai_enforce} testnet={cfg.futures_testnet} dry={cfg.dry_run}",
@@ -1674,10 +1788,23 @@ async def main() -> None:
         f"[producer] arm_settings score_min={cfg.score_min_arm:.3f} arm_spread_max_bps={cfg.arm_spread_max_bps:.3f} "
         f"watch_apply_veto={cfg.watch_apply_veto} watch_spread_max_bps={cfg.watch_spread_max_bps:.3f} "
         f"recent_pump_max_pct={cfg.pump_skip_recent_pct:.3f} ttl_sec={cfg.arm_ttl_sec} "
-        f"entry_buffer_pct={cfg.entry_buffer_pct:.3f} entry_max_distance_pct={cfg.max_entry_distance_pct:.3f} "
+        f"entry_buffer_pct={cfg.entry_buffer_pct:.3f} "
+        f"lookback_high={cfg.arm_high_lookback} lookback_low={cfg.arm_low_lookback} "
+        f"entry_max_distance_pct={cfg.max_entry_distance_pct:.3f} "
         f"min_entry_notional_usdt={cfg.min_entry_notional_usdt:.3f}",
         flush=True,
     )
+    if cfg.setup_mode == "pump_exhaustion_short":
+        print(
+            f"[producer] exhaustion_cfg pump_lb={cfg.exh_pump_lookback} "
+            f"pump_pct=[{cfg.exh_pump_min_pct:.2f},{cfg.exh_pump_max_pct:.2f}] "
+            f"min_24h_change={cfg.exh_min_24h_change_pct:.2f} rsi_min={cfg.exh_rsi_min:.2f} "
+            f"price_pos_min={cfg.exh_price_pos_min:.3f} bb_pct_b_min={cfg.exh_bb_pct_b_min:.3f} "
+            f"ret1_max={cfg.exh_ret_1m_max_pct:.3f} ret5_min={cfg.exh_ret_5m_min_pct:.3f} "
+            f"upper_wick_min={cfg.exh_upper_wick_ratio_min:.3f} close_pos_max={cfg.exh_close_pos_max:.3f} "
+            f"require_rsi_slope_neg={cfg.exh_require_rsi_slope_neg}",
+            flush=True,
+        )
     print(
         f"[producer] ai_settings watch_score_min={cfg.ai_watch_score_min:.3f} "
         f"arm_score_fallback={cfg.ai_arm_score_fallback:.3f} watch_queue={cfg.redis_watch_queue_key} "
@@ -1745,6 +1872,7 @@ async def main() -> None:
         universe = await build_universe(rest, cfg)
         symbols = [u["symbol"] for u in universe if u["symbol"] in symbols_info]
         quote_vol_map = {u["symbol"]: float(u["quoteVolume"]) for u in universe}
+        price_change_24h_map = {u["symbol"]: float(u.get("priceChangePercent", 0.0)) for u in universe}
 
         state["last_universe"] = symbols
         save_state(cfg.state_path, state)
@@ -1764,6 +1892,7 @@ async def main() -> None:
                 ring=Ring(cfg.klines_limit),
                 oi_ring=OIRing(),
                 quote_volume_24h=quote_vol_map.get(sym, 0.0),
+                price_change_pct_24h=price_change_24h_map.get(sym, 0.0),
             )
 
         sem = asyncio.Semaphore(12)

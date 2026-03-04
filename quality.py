@@ -35,6 +35,23 @@ def calc_trigger_price(high: list[float], lookback: int, entry_buffer_pct: float
     return float(trigger)
 
 
+def calc_trigger_price_directional(
+    high: list[float],
+    low: list[float],
+    lookback_high: int,
+    lookback_low: int,
+    entry_buffer_pct: float,
+    direction: str,
+) -> float:
+    if direction == "SHORT":
+        if not low:
+            return 0.0
+        lb_low = min(max(1, lookback_low), len(low))
+        trigger = min(low[-lb_low:]) * (1.0 - entry_buffer_pct / 100.0)
+        return float(trigger)
+    return calc_trigger_price(high, lookback_high, entry_buffer_pct)
+
+
 def calc_entry_distance_pct(last_price: float, trigger_price: float) -> float:
     if last_price <= 0:
         return 999.0
@@ -58,6 +75,9 @@ def score_signal(
     funding_rate: Optional[float],
     spread_bps: float,
     recent_pump_pct: float,
+    setup_mode: str = "pre_pump",
+    pump_exhaustion_min_pct: float = 2.5,
+    pump_exhaustion_max_pct: float = 15.0,
 ) -> float:
     vol_score = normalize(feats.get("volume_ratio", 0.0), 1.4, 4.0)
     rsi = feats.get("rsi_14", 50.0)
@@ -80,7 +100,19 @@ def score_signal(
 
     rsi_score = clamp01(rsi_score)
     spread_penalty = normalize(spread_bps, 3.0, 15.0)
-    pump_penalty = normalize(recent_pump_pct, 0.8, 3.0)
+    pump_bonus = 0.0
+    if setup_mode == "pump_exhaustion_short":
+        band_lo = min(pump_exhaustion_min_pct, pump_exhaustion_max_pct)
+        band_hi = max(pump_exhaustion_min_pct, pump_exhaustion_max_pct)
+        if band_hi > band_lo and band_lo <= recent_pump_pct <= band_hi:
+            band_mid = (band_lo + band_hi) / 2.0
+            half_band = max((band_hi - band_lo) / 2.0, 1e-9)
+            pump_bonus = 1.0 - min(1.0, abs(recent_pump_pct - band_mid) / half_band)
+        elif band_hi <= band_lo and recent_pump_pct >= band_lo:
+            pump_bonus = 1.0
+        pump_penalty = 0.0
+    else:
+        pump_penalty = normalize(recent_pump_pct, 0.8, 3.0)
 
     base = (
         0.28 * vol_score
@@ -90,6 +122,8 @@ def score_signal(
         + 0.12 * oi_score
         + 0.10 * (1.0 - spread_penalty)
     )
+    if setup_mode == "pump_exhaustion_short":
+        base = min(1.0, base + 0.10 * pump_bonus)
     penalty = 0.50 * pump_penalty + 0.30 * funding_penalty + 0.20 * spread_penalty
     return clamp01(base * (1.0 - penalty))
 
@@ -98,6 +132,9 @@ def collect_veto_reasons(
     *,
     recent_pump_pct: float,
     pump_skip_recent_pct: float,
+    setup_mode: str = "pre_pump",
+    pump_exhaustion_min_pct: float = 2.5,
+    pump_exhaustion_max_pct: float = 15.0,
     spread_bps: float,
     max_spread_bps: float,
     quote_volume_24h: float,
@@ -110,8 +147,16 @@ def collect_veto_reasons(
     enforce_directional_alignment: bool = True,
 ) -> list[str]:
     reasons: list[str] = []
-    if recent_pump_pct > pump_skip_recent_pct:
-        reasons.append(f"recent_pump_pct>{pump_skip_recent_pct:.2f}")
+    if setup_mode == "pump_exhaustion_short":
+        pump_min = min(pump_exhaustion_min_pct, pump_exhaustion_max_pct)
+        pump_max = max(pump_exhaustion_min_pct, pump_exhaustion_max_pct)
+        if recent_pump_pct < pump_min:
+            reasons.append(f"exh_pump_pct<{pump_min:.2f}")
+        if recent_pump_pct > pump_max:
+            reasons.append(f"exh_pump_pct>{pump_max:.2f}")
+    else:
+        if recent_pump_pct > pump_skip_recent_pct:
+            reasons.append(f"recent_pump_pct>{pump_skip_recent_pct:.2f}")
     if spread_bps > max_spread_bps:
         reasons.append(f"spread_bps>{max_spread_bps:.2f}")
     if quote_volume_24h < min_quote_volume_24h:

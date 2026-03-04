@@ -17,6 +17,7 @@ def test_ai_config_new_env_fields() -> None:
         "LABEL_HORIZON_MIN",
         "LABEL_TARGET_PCT",
         "LABEL_MAX_DD_PCT",
+        "GK_TRAIN_DIRECTION",
     )
     previous = {k: os.environ.get(k) for k in keys}
     try:
@@ -32,6 +33,7 @@ def test_ai_config_new_env_fields() -> None:
         os.environ["LABEL_HORIZON_MIN"] = "12"
         os.environ["LABEL_TARGET_PCT"] = "3.2"
         os.environ["LABEL_MAX_DD_PCT"] = "1.1"
+        os.environ["GK_TRAIN_DIRECTION"] = "short"
         cfg = load_ai_gatekeeper_config()
         assert cfg.ai_label_max_per_min == 33
         assert cfg.ai_label_lookback_days == 4
@@ -45,6 +47,7 @@ def test_ai_config_new_env_fields() -> None:
         assert cfg.label_horizon_min == 12
         assert cfg.label_target_pct == 3.2
         assert cfg.label_max_dd_pct == 1.1
+        assert cfg.gk_train_direction == "short"
     finally:
         for key, value in previous.items():
             if value is None:
