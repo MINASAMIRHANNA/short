@@ -1,15 +1,4 @@
 services:
-  dozzle:
-    image: amir20/dozzle:latest
-    container_name: short_dozzle
-    profiles: ["observability"]
-    ports:
-      - "${DOZZLE_PORT_HOST:-9999}:8080"
-    volumes:
-      - /var/run/docker.sock:/var/run/docker.sock:ro
-    environment:
-      DOZZLE_LEVEL: info
-    restart: unless-stopped
 
   redis:
     image: redis:7-alpine
@@ -90,9 +79,9 @@ services:
       - ./models:/app/models:rw
       - ./cache:/app/cache:rw
     ports:
-      - "${OMS_HEALTH_PORT_HOST:-8080}:8080"
+      - "${OMS_HEALTH_PORT_HOST:-8053}:8053"
     healthcheck:
-      test: ["CMD", "curl", "-fsS", "http://localhost:8080/health"]
+      test: ["CMD", "curl", "-fsS", "http://localhost:8053/health"]
       interval: 15s
       timeout: 5s
       retries: 5
